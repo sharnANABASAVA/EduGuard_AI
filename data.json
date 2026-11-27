@@ -1,0 +1,446 @@
+[
+  {
+    "student": "sharan",
+    "event": "Exam Started",
+    "details": "Student started examination",
+    "time": "18/5/2026, 9:47:58 am"
+  },
+  {
+    "student": "sharan",
+    "event": "Exam Started",
+    "details": "Student started examination",
+    "time": "19/5/2026, 10:25:59 am"
+  },
+  {
+    "student": "sharan",
+    "event": "Exam Started",
+    "details": "Student started examination",
+    "time": "19/5/2026, 11:13:42 am"
+  },
+  {
+    "student": "sharan",
+    "event": "Exam Started",
+    "details": "Student started examination",
+    "time": "19/5/2026, 11:34:12 am"
+  },
+  {
+    "student": "sharan",
+    "event": "Exam Started",
+    "details": "Student started examination",
+    "time": "19/5/2026, 12:17:46 pm"
+  },
+  {
+    "student": "sharan",
+    "event": "Exam Started",
+    "details": "Student started examination",
+    "time": "19/5/2026, 12:22:18 pm"
+  },
+  {
+    "student": {},
+    "event": "Exam Ended",
+    "details": "Student ended exam",
+    "time": "19/5/2026, 12:22:24 pm"
+  },
+  {
+    "student": "sharan",
+    "event": "Exam Started",
+    "details": "Student started examination",
+    "time": "19/5/2026, 2:35:51 pm"
+  },
+  {
+    "student": {},
+    "event": "Exam Ended",
+    "details": "Student ended exam",
+    "time": "19/5/2026, 2:36:39 pm"
+  },
+  {
+    "student": "sharan",
+    "event": "Exam Started",
+    "details": "Student started examination",
+    "time": "19/11/2026, 6:05:11 pm"
+  },
+  {
+    "student": "sharan",
+    "event": "Exam Started",
+    "details": "Student started examination",
+    "time": "19/11/2026, 6:07:16 pm"
+  },
+  {
+    "student": "sharan",
+    "event": "Exam Started",
+    "details": "Student started examination",
+    "time": "22/11/2026, 6:26:06 pm"
+  },
+  {
+    "student": "sharan",
+    "event": "Head Movement",
+    "details": "⚠ Sustained change in head direction",
+    "time": "22/11/2026, 6:28:00 pm"
+  },
+  {
+    "student": "sharan",
+    "event": "Tab Switch",
+    "details": "⚠ Student switched tab",
+    "time": "22/11/2026, 6:29:08 pm"
+  },
+  {
+    "student": "sharan",
+    "event": "Mobile Phone Detected",
+    "details": "⚠ Possible mobile phone visible",
+    "time": "22/11/2026, 6:29:54 pm"
+  },
+  {
+    "student": "sharan",
+    "event": "Mobile Phone Detected",
+    "details": "⚠ Possible mobile phone visible",
+    "time": "22/11/2026, 6:30:23 pm"
+  },
+  {
+    "student": "sharan",
+    "event": "Mobile Phone Detected",
+    "details": "⚠ Possible mobile phone visible",
+    "time": "22/11/2026, 6:30:51 pm"
+  },
+  {
+    "student": "sharan",
+    "event": "Mobile Phone Detected",
+    "details": "⚠ Possible mobile phone visible",
+    "time": "22/11/2026, 6:31:21 pm"
+  },
+  {
+    "student": "sharan",
+    "event": "Mobile Phone Detected",
+    "details": "⚠ Possible mobile phone visible",
+    "time": "22/11/2026, 6:31:38 pm"
+  },
+  {
+    "student": "sharan",
+    "event": "Mobile Phone Detected",
+    "details": "⚠ Possible mobile phone visible",
+    "time": "22/11/2026, 6:31:57 pm"
+  },
+  {
+    "student": "sharan",
+    "event": "Tab Switch",
+    "details": "⚠ Student switched tab",
+    "time": "22/11/2026, 6:32:18 pm"
+  },
+  {
+    "student": "sharan",
+    "event": "Tab Switch",
+    "details": "⚠ Student switched tab",
+    "time": "22/11/2026, 6:32:33 pm"
+  },
+  {
+    "student": "sharan",
+    "event": "Tab Switch",
+    "details": "⚠ Student switched tab",
+    "time": "22/11/2026, 6:32:42 pm"
+  },
+  {
+    "student": "sharan",
+    "event": "Tab Switch",
+    "details": "⚠ Student switched tab",
+    "time": "22/11/2026, 6:32:45 pm"
+  },
+  {
+    "student": "sharan",
+    "event": "Tab Switch",
+    "details": "⚠ Student switched tab",
+    "time": "22/11/2026, 6:32:59 pm"
+  },
+  {
+    "student": "sharan",
+    "event": "Tab Switch",
+    "details": "⚠ Student switched tab",
+    "time": "22/11/2026, 6:34:11 pm"
+  },
+  {
+    "student": "sharan",
+    "event": "No Face Detected",
+    "details": "⚠ Student face not visible",
+    "time": "22/11/2026, 6:42:10 pm"
+  },
+  {
+    "student": "sharan",
+    "event": "Mobile Phone Detected",
+    "details": "⚠ Mobile Warning 1/1: Remove your phone. Next detection will terminate the exam.",
+    "time": "22/11/2026, 6:44:28 pm"
+  },
+  {
+    "student": "sharan",
+    "event": "Mobile Phone Detected",
+    "details": "⚠ Mobile Warning 1/1: Remove your phone. Next detection will terminate the exam.",
+    "time": "22/11/2026, 6:45:16 pm"
+  },
+  {
+    "student": "sharan",
+    "event": "No Face Detected",
+    "details": "⚠ Student face not visible",
+    "time": "22/11/2026, 6:45:30 pm"
+  },
+  {
+    "student": "sharan",
+    "event": "Tab Switch",
+    "details": "⚠ Tab Warning 1/2: Do not switch tabs.",
+    "time": "22/11/2026, 6:45:39 pm"
+  },
+  {
+    "student": "sharan",
+    "event": "Tab Switch",
+    "details": "⚠ Tab Warning 1/2: Do not switch tabs.",
+    "time": "22/11/2026, 6:45:48 pm"
+  },
+  {
+    "student": "sharan",
+    "event": "Tab Switch",
+    "details": "⚠ Tab Warning 1/2: Do not switch tabs.",
+    "time": "22/11/2026, 6:45:57 pm"
+  },
+  {
+    "student": "sharan",
+    "event": "Tab Switch",
+    "details": "⚠ Tab Warning 1/2: Do not switch tabs.",
+    "time": "22/11/2026, 6:46:28 pm"
+  },
+  {
+    "student": "sharan",
+    "event": "Tab Switch",
+    "details": "⚠ Tab Warning 1/2: Do not switch tabs.",
+    "time": "22/11/2026, 6:46:41 pm"
+  },
+  {
+    "student": "sharan",
+    "event": "Tab Switch",
+    "details": "⚠ Tab Warning 1/2: Do not switch tabs.",
+    "time": "22/11/2026, 6:46:50 pm"
+  },
+  {
+    "student": "sharan",
+    "event": "Tab Switch",
+    "details": "⚠ Tab Warning 1/2: Do not switch tabs.",
+    "time": "22/11/2026, 6:46:59 pm"
+  },
+  {
+    "student": "sharan",
+    "event": "Exam Ended",
+    "details": "Student ended exam",
+    "time": "22/11/2026, 6:47:10 pm"
+  },
+  {
+    "student": "sharan",
+    "event": "Tab Switch",
+    "details": "⚠ Tab Warning 1/2: Do not switch tabs.",
+    "time": "22/11/2026, 6:47:18 pm"
+  },
+  {
+    "student": "sharan",
+    "event": "Tab Switch",
+    "details": "⚠ Tab Warning 1/2: Do not switch tabs.",
+    "time": "22/11/2026, 6:47:31 pm"
+  },
+  {
+    "student": "sharan",
+    "event": "Tab Switch",
+    "details": "⚠ Tab Warning 1/2: Do not switch tabs.",
+    "time": "22/11/2026, 6:47:47 pm"
+  },
+  {
+    "student": "sharan",
+    "event": "Multiple Faces Detected",
+    "details": "⚠ Multiple faces visible in camera",
+    "time": "22/11/2026, 6:52:27 pm"
+  },
+  {
+    "student": "sharan",
+    "event": "Tab Switch",
+    "details": "⚠ Tab Warning 1/2: Do not switch tabs.",
+    "time": "22/11/2026, 6:53:18 pm"
+  },
+  {
+    "student": "sharan",
+    "event": "Tab Switch",
+    "details": "⚠ Tab Warning 1/2: Do not switch tabs.",
+    "time": "22/11/2026, 6:53:27 pm"
+  },
+  {
+    "student": "sharan",
+    "event": "Tab Switch",
+    "details": "⚠ Tab Warning 1/2: Do not switch tabs.",
+    "time": "22/11/2026, 7:00:47 pm"
+  },
+  {
+    "student": "sharan",
+    "event": "Exam Started",
+    "details": "Student started examination",
+    "time": "22/11/2026, 7:04:07 pm"
+  },
+  {
+    "student": "sharan",
+    "event": "Tab Switch",
+    "details": "⚠ Tab Warning 1/2: Do not switch tabs.",
+    "time": "22/11/2026, 7:04:21 pm"
+  },
+  {
+    "student": "sharan",
+    "event": "Tab Switch",
+    "details": "⚠ Tab Warning 1/2: Do not switch tabs.",
+    "time": "22/11/2026, 7:04:34 pm"
+  },
+  {
+    "student": "sharan",
+    "event": "Tab Switch",
+    "details": "⚠ Tab Warning 1/2: Do not switch tabs.",
+    "time": "22/11/2026, 7:04:42 pm"
+  },
+  {
+    "student": "sharan",
+    "event": "Tab Switch",
+    "details": "⚠ Tab Warning 2/2: Final warning! Next tab switch will terminate the exam.",
+    "time": "22/11/2026, 7:04:43 pm"
+  },
+  {
+    "student": "Unknown Student",
+    "event": "Tab Switch",
+    "details": "⚠ Tab Warning 1/2: Do not switch tabs.",
+    "time": "22/11/2026, 7:07:45 pm"
+  },
+  {
+    "student": "Unknown Student",
+    "event": "Tab Switch",
+    "details": "⚠ Tab Warning 1/2: Do not switch tabs.",
+    "time": "22/11/2026, 7:07:53 pm"
+  },
+  {
+    "student": "Unknown Student",
+    "event": "Tab Switch",
+    "details": "⚠ Tab Warning 1/2: Do not switch tabs.",
+    "time": "22/11/2026, 7:08:46 pm"
+  },
+  {
+    "student": "Unknown Student",
+    "event": "Tab Switch",
+    "details": "⚠ Tab Warning 1/2: Do not switch tabs.",
+    "time": "22/11/2026, 7:08:55 pm"
+  },
+  {
+    "student": "Sharanabasava",
+    "event": "Exam Started",
+    "details": "Student started examination",
+    "time": "22/11/2026, 7:16:52 pm"
+  },
+  {
+    "student": "Sharanabasava",
+    "event": "Tab Switch",
+    "details": "⚠ Tab Warning 1/2: Do not switch tabs.",
+    "time": "22/11/2026, 7:17:11 pm"
+  },
+  {
+    "student": "Sharanabasava",
+    "event": "Tab Switch",
+    "details": "⚠ Tab Warning 2/2: Final warning! Next tab switch will terminate the exam.",
+    "time": "22/11/2026, 7:17:14 pm"
+  },
+  {
+    "student": "Sharanabasava",
+    "event": "Mobile Phone Detected",
+    "details": "⚠ Mobile Warning 1/1: Remove your phone immediately!",
+    "time": "22/11/2026, 7:17:38 pm"
+  },
+  {
+    "student": "Sharanabasava",
+    "event": "Tab Switch",
+    "details": "❌ Third tab switch detected! Exam terminated.",
+    "time": "22/11/2026, 7:17:39 pm"
+  },
+  {
+    "student": "Sharanabasava",
+    "event": "Exam Terminated",
+    "details": "Exam terminated: Three tab switches detected",
+    "time": "22/11/2026, 7:17:39 pm"
+  },
+  {
+    "student": "Sharanabasava",
+    "event": "Tab Switch",
+    "details": "⚠ Tab Warning 1/2: Do not switch tabs.",
+    "time": "22/11/2026, 7:18:58 pm"
+  },
+  {
+    "student": "Sharanabasava",
+    "event": "Tab Switch",
+    "details": "⚠ Tab Warning 2/2: Final warning! Next tab switch will terminate the exam.",
+    "time": "22/11/2026, 7:19:19 pm"
+  },
+  {
+    "student": "Sharanabasava",
+    "event": "Tab Switch",
+    "details": "❌ Third tab switch detected! Exam terminated.",
+    "time": "22/11/2026, 7:19:27 pm"
+  },
+  {
+    "student": "Sharanabasava",
+    "event": "Exam Terminated",
+    "details": "Exam terminated: Three tab switches detected",
+    "time": "22/11/2026, 7:19:27 pm"
+  },
+  {
+    "student": "Sharanabasava",
+    "event": "Exam Started",
+    "details": "Student started examination",
+    "time": "22/11/2026, 7:50:12 pm"
+  },
+  {
+    "student": "Sharanabasava",
+    "event": "Tab Switch",
+    "details": "⚠ Tab Warning 1/2: Do not switch tabs.",
+    "time": "22/11/2026, 7:50:56 pm"
+  },
+  {
+    "student": "Sharanabasava",
+    "event": "Exam Ended",
+    "details": "Student ended exam",
+    "time": "22/11/2026, 7:51:38 pm"
+  },
+  {
+    "student": "Sharanabasava",
+    "event": "Exam Result",
+    "details": "{\"examId\":\"5d77f3a8-9a6b-43c8-a532-b9393558f563\",\"student\":\"Sharanabasava\",\"totalQuestions\":10,\"correct\":4,\"wrong\":6,\"unanswered\":0,\"marks\":4,\"totalMarks\":10,\"percentage\":40,\"result\":\"PASS\",\"examStatus\":\"Completed\",\"warnings\":1,\"tabSwitches\":1,\"mobileDetections\":0,\"terminationReason\":\"\",\"time\":\"22/11/2026, 7:51:38 pm\"}",
+    "time": "22/11/2026, 7:51:38 pm"
+  },
+  {
+    "student": "Sharanabasava",
+    "event": "Exam Started",
+    "details": "Student started examination",
+    "time": "22/11/2026, 7:52:25 pm"
+  },
+  {
+    "student": "Sharanabasava",
+    "event": "Tab Switch",
+    "details": "⚠ Tab Warning 1/2: Do not switch tabs.",
+    "time": "22/11/2026, 7:52:31 pm"
+  },
+  {
+    "student": "Sharanabasava",
+    "event": "Tab Switch",
+    "details": "⚠ Tab Warning 2/2: Final warning! Next tab switch will terminate the exam.",
+    "time": "22/11/2026, 7:53:35 pm"
+  },
+  {
+    "student": "Sharanabasava",
+    "event": "Mobile Phone Detected",
+    "details": "⚠ Mobile Warning 1/1: Remove your phone immediately!",
+    "time": "22/11/2026, 7:53:58 pm"
+  },
+  {
+    "student": "Sharanabasava",
+    "event": "Tab Switch",
+    "details": "❌ Third tab switch detected! Exam terminated.",
+    "time": "22/11/2026, 7:53:58 pm"
+  },
+  {
+    "student": "Sharanabasava",
+    "event": "Exam Terminated",
+    "details": "Exam terminated: Three tab switches detected",
+    "time": "22/11/2026, 7:53:58 pm"
+  }
+]

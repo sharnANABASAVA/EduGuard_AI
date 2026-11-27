@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduGuard AI Monitoring</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+
+<style>
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    background:#0a0d14;
+    color:white;
+    font-family:Arial,sans-serif;
+}
+
+.container{
+    display:flex;
+    min-height:100vh;
+}
+
+.left{
+    flex:2;
+    padding:20px;
+    min-width:0;
+}
+
+.right{
+    flex:1;
+    background:#111827;
+    border-left:1px solid #222;
+    padding:20px;
+    height:100vh;
+    overflow-y:auto;
+}
+
+h1{
+    margin-top:0;
+    color:#3bffd4;
+}
+
+.camera-container{
+    position:relative;
+    width:100%;
+    max-width:900px;
+    margin:auto;
+    border-radius:15px;
+    overflow:hidden;
+    border:2px solid #3bffd4;
+    background:black;
+}
+
+video{
+    width:100%;
+    display:block;
+}
+
+canvas{
+    position:absolute;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    pointer-events:none;
+}
+
+.card{
+    background:#1f2937;
+    padding:15px;
+    margin-bottom:15px;
+    border-radius:12px;
+}
+
+.status{
+    color:#3bff8a;
+}
+
+.warning{
+    color:#ff4f6e;
+    font-weight:bold;
+}
+
+.log{
+    height:250px;
+    overflow-y:auto;
+    background:#0f172a;
+    padding:10px;
+    border-radius:10px;
+    font-size:14px;
+}
+
+.log p{
+    margin:8px 0;
+}
+
+button{
+    width:100%;
+    padding:15px;
+    background:#3bffd4;
+    border:none;
+    border-radius:10px;
+    font-weight:bold;
+    cursor:pointer;
+    margin-top:10px;
+}
+
+button:disabled{
+    opacity:0.5;
+    cursor:not-allowed;
+}
+
+#endButton{
+    background:#ff4f6e;
+    color:white;
+}
+
+.alert-popup{
+    position:fixed;
+    top:20px;
+    right:20px;
+    max-width:400px;
+    background:#ff4f6e;
+    padding:15px 20px;
+    border-radius:10px;
+    font-weight:bold;
+    display:none;
+    z-index:9999;
+}
+
+.metric{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin:10px 0;
+}
+
+.big{
+    font-size:28px;
+    color:#ff9240;
+    font-weight:bold;
+}
+
+.camera-info{
+    background:#111827;
+    padding:15px;
+    margin-top:15px;
+    border-radius:12px;
+}
+
+.warning-rules{
+    background:#302126;
+    border:1px solid #ff4f6e;
+    padding:15px;
+    border-radius:12px;
+    margin-top:15px;
+}
+
+.warning-rules h3{
+    color:#ff4f6e;
+    margin-top:0;
+}
+
+@media(max-width:800px){
+    .container{
+        flex-direction:column;
+    }
+
+    .right{
+        height:auto;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="alert-popup" id="popup"></div>
+
+<div class="container">
+
+<div class="left">
+
+<h1>EduGuard AI Live Exam Monitoring</h1>
+
+<div class="camera-container">
+
+<video id="webcam" autoplay playsinline muted></video>
+
+<canvas id="faceCanvas"></canvas>
+
+<canvas id="phoneCanvas"></canvas>
+
+</div>
+
+<div class="camera-info">
+
+<h3>Real-Time AI Monitoring</h3>
+
+<p id="faceStatus">Loading face detection...</p>
+
+<p id="phoneStatus">Loading mobile detection...</p>
+
+<p id="eyeStatus">Loading eye tracking...</p>
+
+<p id="headStatus">Loading head tracking...</p>
+
+</div>
+
+<div class="warning-rules">
+
+<h3>⚠ Examination Rules</h3>
+
+<p>Mobile Phone: Only 1 warning allowed.</p>
+
+<p>Second mobile detection will terminate the exam.</p>
+
+<p>Tab Switching: Only 2 warnings allowed.</p>
+
+<p>Third tab switch will terminate the exam.</p>
+
+</div>
+
+<button onclick="enterFullscreen()">
+Enable Fullscreen
+</button>
+
+<button onclick="calibrateTracking()">
+Calibrate Eye and Head Tracking
+</button>
+
+</div>
+
+<div class="right">
+
+<div class="card">
+
+<h2>Exam Status</h2>
+
+<p>Student: <span id="studentName"></span></p>
+
+<p id="camStatus">Starting camera...</p>
+
+<p class="status" id="examState">Exam Active</p>
+
+</div>
+
+<div class="card">
+
+<h2>AI Detection Engine</h2>
+
+<p id="faceEngine">Face Detection: Loading</p>
+
+<p id="eyeEngine">Eye Tracking: Loading</p>
+
+<p id="headEngine">Head Tracking: Loading</p>
+
+<p id="mobileEngine">Mobile Detection: Loading</p>
+
+<p id="personEngine">Multiple Faces: Loading</p>
+
+<p class="status">✔ Tab Switching Detection Active</p>
+
+</div>
+
+<div class="card">
+
+<h2>Risk Analytics</h2>
+
+<div class="metric">
+<span>Risk Score</span>
+<span class="big" id="risk">0.0</span>
+</div>
+
+<div class="metric">
+<span>Tab Switches</span>
+<span id="tabCount">0/3</span>
+</div>
+
+<div class="metric">
+<span>Mobile Detections</span>
+<span id="mobileCount">0/2</span>
+</div>
+
+<div class="metric">
+<span>Total Warnings</span>
+<span id="warnCount">0</span>
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>Live AI Logs</h2>
+
+<div class="log" id="logs">
+<p>Initializing EduGuard AI...</p>
+</div>
+
+</div>
+
+<button id="endButton" onclick="endExam()">
+End Exam
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+const webcam = document.getElementById("webcam");
+const logs = document.getElementById("logs");
+const popup = document.getElementById("popup");
+
+const faceCanvas = document.getElementById("faceCanvas");
+const faceCtx = faceCanvas.getContext("2d");
+
+const phoneCanvas = document.getElementById("phoneCanvas");
+const phoneCtx = phoneCanvas.getContext("2d");
+
+const studentName = localStorage.getItem("studentName");
+
+if(!studentName){
+    window.location.replace("trial.html");
+}
+
+document.getElementById("studentName").textContent =
+studentName || "Unknown Student";
+
+const STORAGE_KEY = "EduGuardExamState";
+
+let examData = {};
+
+try{
+    examData = JSON.parse(
+        sessionStorage.getItem(STORAGE_KEY) || "{}"
+    ) || {};
+}catch(error){
+    examData = {};
+}
+
+if(
+    examData.student !== studentName ||
+    examData.finished
+){
+    examData = {};
+}
+
+let warnings = Number(examData.warnings) || 0;
+let tabSwitches = Number(examData.tabSwitches) || 0;
+let mobileDetections = Number(examData.mobileDetections) || 0;
+let risk = Number(examData.risk) || 0;
+
+let stream = null;
+let faceMesh = null;
+let phoneModel = null;
+
+let running = Boolean(studentName);
+let ending = false;
+let finished = false;
+let popupTimer;
+
+let latestTracking = null;
+let calibration = null;
+
+let phoneVisibleSince = null;
+let phoneAbsentSince = null;
+
+let phoneReported = Boolean(examData.phoneReported);
+
+let tabAlreadyHidden = document.hidden;
+
+let logHistory = Array.isArray(examData.logs)
+    ? examData.logs.slice(0,50)
+    : [];
+
+let saveQueue = Promise.resolve();
+
+const conditions = {};
+
+function saveExamState(){
+
+    sessionStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+            student:studentName,
+            warnings:warnings,
+            tabSwitches:tabSwitches,
+            mobileDetections:mobileDetections,
+            risk:risk,
+            phoneReported:phoneReported,
+            finished:finished,
+            logs:logHistory
+        })
+    );
+
+}
+
+function setStatus(id,message,color){
+
+    const element = document.getElementById(id);
+
+    element.textContent = message;
+    element.style.color = color;
+
+}
+
+function renderLogs(){
+
+    logs.innerHTML = "";
+
+    logHistory.forEach(message=>{
+
+        const p = document.createElement("p");
+
+        p.textContent = message;
+
+        logs.appendChild(p);
+
+    });
+
+}
+
+function addLog(message){
+
+    const time = new Date().toLocaleTimeString();
+
+    logHistory.unshift(`[${time}] ${message}`);
+
+    if(logHistory.length > 50){
+        logHistory.length = 50;
+    }
+
+    renderLogs();
+    saveExamState();
+
+}
+
+function showPopup(message){
+
+    popup.textContent = message;
+
+    popup.style.display = "block";
+
+    clearTimeout(popupTimer);
+
+    popupTimer = setTimeout(()=>{
+
+        popup.style.display = "none";
+
+    },4000);
+
+}
+
+function saveActivity(event,details){
+
+    saveQueue = saveQueue.then(async ()=>{
+
+        try{
+
+            const response = await fetch(
+                "http://localhost:5000/save-exam",
+                {
+                    method:"POST",
+
+                    headers:{
+                        "Content-Type":"application/json"
+                    },
+
+                    body:JSON.stringify({
+                        student:studentName || "Unknown Student",
+                        event:event,
+                        details:details
+                    }),
+
+                    keepalive:true,
+
+                    signal:AbortSignal.timeout(5000)
+                }
+            );
+
+            if(!response.ok){
+                throw new Error("Backend save failed");
+            }
+
+        }catch(error){
+
+            console.error(error);
+
+            addLog("Backend error: Activity not saved");
+
+        }
+
+    });
+
+    return saveQueue;
+
+}
+
+function updateMetrics(){
+
+    document.getElementById("warnCount").textContent =
+    warnings;
+
+    document.getElementById("tabCount").textContent =
+    tabSwitches + "/3";
+
+    document.getElementById("mobileCount").textContent =
+    mobileDetections + "/2";
+
+    document.getElementById("risk").textContent =
+    risk.toFixed(1);
+
+    document.getElementById("tabCount").style.color =
+    tabSwitches >= 2 ? "#ff4f6e" : "white";
+
+    document.getElementById("mobileCount").style.color =
+    mobileDetections >= 1 ? "#ff4f6e" : "white";
+
+    saveExamState();
+
+}
+
+function recordWarning(event,message,points){
+
+    if(!running || ending) return;
+
+    let terminationReason = "";
+
+    risk = Math.min(10,risk + points);
+
+    if(event === "Mobile Phone Detected"){
+
+        mobileDetections++;
+
+        if(mobileDetections === 1){
+
+            message =
+            "Mobile Warning 1/1: Remove your phone immediately!";
+
+        }else if(mobileDetections >= 2){
+
+            message =
+            "Second mobile detection! Exam terminated.";
+
+            terminationReason =
+            "Repeated mobile phone detection";
+
+        }
+
+    }
+
+    if(event === "Tab Switch"){
+
+        if(tabSwitches === 1){
+
+            message =
+            "Tab Warning 1/2: Do not switch tabs.";
+
+        }else if(tabSwitches === 2){
+
+            message =
+            "Tab Warning 2/2: Final warning! Next tab switch will terminate the exam.";
+
+        }else if(tabSwitches >= 3){
+
+            message =
+            "Third tab switch detected! Exam terminated.";
+
+            terminationReason =
+            "Three tab switches detected";
+
+        }
+
+    }
+
+    if(!terminationReason){
+        warnings++;
+    }
+
+    updateMetrics();
+
+    if(terminationReason){
+
+        addLog("❌ " + message);
+
+        showPopup("❌ " + message);
+
+        saveActivity(event,"❌ " + message);
+
+        endExam(true,terminationReason);
+
+    }else{
+
+        addLog("⚠ " + message);
+
+        showPopup("⚠ " + message);
+
+        saveActivity(event,"⚠ " + message);
+
+    }
+
+}
+
+function checkCondition(
+    key,
+    detected,
+    event,
+    message,
+    points,
+    duration
+){
+
+    if(!running || document.hidden) return;
+
+    if(!conditions[key]){
+
+        conditions[key] = {
+            since:null,
+            reported:false
+        };
+
+    }
+
+    const state = conditions[key];
+
+    if(!detected){
+
+        state.since = null;
+        state.reported = false;
+
+        return;
+
+    }
+
+    if(state.since === null){
+        state.since = Date.now();
+    }
+
+    if(
+        !state.reported &&
+        Date.now() - state.since >= duration
+    ){
+
+        state.reported = true;
+
+        recordWarning(event,message,points);
+
+    }
+
+}
+
+function checkMobileDetection(detected){
+
+    if(!running || document.hidden) return;
+
+    const now = Date.now();
+
+    if(detected){
+
+        phoneAbsentSince = null;
+
+        if(phoneVisibleSince === null){
+            phoneVisibleSince = now;
+        }
+
+        if(
+            !phoneReported &&
+            now - phoneVisibleSince >= 2000
+        ){
+
+            phoneReported = true;
+
+            recordWarning(
+                "Mobile Phone Detected",
+                "Possible mobile phone visible",
+                2
+            );
+
+        }
+
+    }else{
+
+        phoneVisibleSince = null;
+
+        if(phoneAbsentSince === null){
+            phoneAbsentSince = now;
+        }
+
+        if(now - phoneAbsentSince >= 3000){
+
+            phoneReported = false;
+
+            saveExamState();
+
+        }
+
+    }
+
+}
+
+function calibrateTracking(){
+
+    if(!running) return;
+
+    if(!latestTracking){
+
+        showPopup("Sit in front of the camera first.");
+
+        return;
+
+    }
+
+    calibration = {...latestTracking};
+
+    conditions.eye = null;
+    conditions.head = null;
+
+    addLog("Eye and head tracking calibrated");
+
+    showPopup("Calibration completed successfully");
+
+}
+
+function eyeRatio(points,iris,a,b){
+
+    const min = Math.min(
+        points[a].x,
+        points[b].x
+    );
+
+    const max = Math.max(
+        points[a].x,
+        points[b].x
+    );
+
+    return (points[iris].x-min) /
+           Math.max(max-min,0.0001);
+
+}
+
+function processFaces(results){
+
+    if(!running || document.hidden) return;
+
+    const width = webcam.videoWidth;
+    const height = webcam.videoHeight;
+
+    if(!width || !height) return;
+
+    faceCanvas.width = width;
+    faceCanvas.height = height;
+
+    faceCtx.clearRect(0,0,width,height);
+
+    const faces = results.multiFaceLandmarks || [];
+
+    faces.forEach(points=>{
+
+        const xs = points.map(p=>p.x*width);
+        const ys = points.map(p=>p.y*height);
+
+        const x = Math.min(...xs);
+        const y = Math.min(...ys);
+
+        const w = Math.max(...xs)-x;
+        const h = Math.max(...ys)-y;
+
+        faceCtx.strokeStyle =
+        faces.length === 1 ? "#3bffd4" : "#ff4f6e";
+
+        faceCtx.lineWidth = 3;
+
+        faceCtx.strokeRect(x,y,w,h);
+
+        faceCtx.fillStyle = faceCtx.strokeStyle;
+
+        faceCtx.font = "18px Arial";
+
+        faceCtx.fillText(
+            "Face Detected",
+            x,
+            Math.max(20,y-8)
+        );
+
+        [33,133,362,263,468,473,1].forEach(index=>{
+
+            if(!points[index]) return;
+
+            faceCtx.beginPath();
+
+            faceCtx.arc(
+                points[index].x*width,
+                points[index].y*height,
+                3,
+                0,
+                2*Math.PI
+            );
+
+            faceCtx.fill();
+
+        });
+
+    });
+
+    if(faces.length === 0){
+
+        setStatus(
+            "faceStatus",
+            "❌ No Face Detected",
+            "#ff4f6e"
+        );
+
+    }else if(faces.length > 1){
+
+        setStatus(
+            "faceStatus",
+            "⚠ Multiple Faces Detected",
+            "#ff9240"
+        );
+
+    }else{
+
+        setStatus(
+            "faceStatus",
+            "✔ Single Face Detected - Normal",
+            "#3bffd4"
+        );
+
+    }
+
+    checkCondition(
+        "noFace",
+        faces.length === 0,
+        "No Face Detected",
+        "Student face not visible",
+        1,
+        3000
+    );
+
+    checkCondition(
+        "multipleFaces",
+        faces.length > 1,
+        "Multiple Faces Detected",
+        "Multiple faces visible in camera",
+        2,
+        3000
+    );
+
+    if(faces.length !== 1){
+
+        latestTracking = null;
+
+        setStatus(
+            "eyeStatus",
+            "Eye Tracking: Face required",
+            "#9ca3af"
+        );
+
+        setStatus(
+            "headStatus",
+            "Head Tracking: Face required",
+            "#9ca3af"
+        );
+
+        conditions.eye = null;
+        conditions.head = null;
+
+        return;
+
+    }
+
+    const points = faces[0];
+
+    if(points.length < 478) return;
+
+    const leftEye =
+    eyeRatio(points,468,33,133);
+
+    const rightEye =
+    eyeRatio(points,473,362,263);
+
+    const faceWidth =
+    Math.abs(points[454].x-points[234].x);
+
+    const faceHeight =
+    Math.abs(points[152].y-points[10].y);
+
+    const faceCenter =
+    (points[234].x+points[454].x)/2;
+
+    const headX =
+    (points[1].x-faceCenter) /
+    Math.max(faceWidth,0.0001);
+
+    const headY =
+    (points[1].y-points[10].y) /
+    Math.max(faceHeight,0.0001);
+
+    const eye = (leftEye+rightEye)/2;
+
+    latestTracking = {
+        eye:eye,
+        headX:headX,
+        headY:headY
+    };
+
+    if(!calibration){
+
+        setStatus(
+            "eyeStatus",
+            "Eye Tracking: Calibration required",
+            "#ff9240"
+        );
+
+        setStatus(
+            "headStatus",
+            "Head Tracking: Calibration required",
+            "#ff9240"
+        );
+
+        return;
+
+    }
+
+    const headAway =
+    Math.abs(headX-calibration.headX)>0.12 ||
+    Math.abs(headY-calibration.headY)>0.12;
+
+    const eyeAway =
+    !headAway &&
+    Math.abs(eye-calibration.eye)>0.18;
+
+    setStatus(
+        "eyeStatus",
+        eyeAway
+        ? "⚠ Eye Tracking: Possible looking away"
+        : "✔ Eye Tracking: Normal",
+        eyeAway ? "#ff9240" : "#3bffd4"
+    );
+
+    setStatus(
+        "headStatus",
+        headAway
+        ? "⚠ Head Tracking: Direction changed"
+        : "✔ Head Tracking: Normal",
+        headAway ? "#ff9240" : "#3bffd4"
+    );
+
+    checkCondition(
+        "eye",
+        eyeAway,
+        "Eye Movement",
+        "Possible looking away from screen",
+        0.7,
+        4000
+    );
+
+    checkCondition(
+        "head",
+        headAway,
+        "Head Movement",
+        "Sustained change in head direction",
+        0.7,
+        4000
+    );
+
+}
+
+async function faceLoop(){
+
+    if(!running) return;
+
+    try{
+
+        if(!document.hidden && webcam.readyState>=2){
+
+            await faceMesh.send({
+                image:webcam
+            });
+
+        }
+
+    }catch(error){
+
+        if(!running) return;
+
+        console.error(error);
+
+        setStatus(
+            "faceEngine",
+            "Face Detection Error",
+            "#ff4f6e"
+        );
+
+        setStatus(
+            "eyeEngine",
+            "Eye Tracking Unavailable",
+            "#ff4f6e"
+        );
+
+        setStatus(
+            "headEngine",
+            "Head Tracking Unavailable",
+            "#ff4f6e"
+        );
+
+        setStatus(
+            "personEngine",
+            "Multiple Face Detection Unavailable",
+            "#ff4f6e"
+        );
+
+        addLog("Face tracking failed");
+
+        return;
+
+    }
+
+    if(running){
+        setTimeout(faceLoop,100);
+    }
+
+}
+
+async function loadFaceDetection(){
+
+    try{
+
+        faceMesh = new FaceMesh({
+
+            locateFile:file=>
+            "https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/"+file
+
+        });
+
+        faceMesh.setOptions({
+
+            maxNumFaces:3,
+
+            refineLandmarks:true,
+
+            minDetectionConfidence:0.6,
+
+            minTrackingConfidence:0.6
+
+        });
+
+        faceMesh.onResults(processFaces);
+
+        await faceMesh.initialize();
+
+        if(!running) return;
+
+        setStatus(
+            "faceEngine",
+            "✔ Face Detection Active",
+            "#3bff8a"
+        );
+
+        setStatus(
+            "eyeEngine",
+            "✔ Eye Tracking Available",
+            "#3bff8a"
+        );
+
+        setStatus(
+            "headEngine",
+            "✔ Head Tracking Available",
+            "#3bff8a"
+        );
+
+        setStatus(
+            "personEngine",
+            "✔ Multiple Face Detection Active",
+            "#3bff8a"
+        );
+
+        addLog("Face Mesh model loaded");
+
+        faceLoop();
+
+    }catch(error){
+
+        console.error(error);
+
+        setStatus(
+            "faceEngine",
+            "Face Model Loading Failed",
+            "#ff4f6e"
+        );
+
+        setStatus(
+            "faceStatus",
+            "Face model unavailable",
+            "#ff4f6e"
+        );
+
+        setStatus(
+            "eyeEngine",
+            "Eye Tracking Unavailable",
+            "#ff4f6e"
+        );
+
+        setStatus(
+            "headEngine",
+            "Head Tracking Unavailable",
+            "#ff4f6e"
+        );
+
+        setStatus(
+            "personEngine",
+            "Multiple Face Detection Unavailable",
+            "#ff4f6e"
+        );
+
+        addLog("Unable to load Face Mesh model");
+
+    }
+
+}
+
+async function detectPhone(){
+
+    if(!running || !phoneModel) return;
+
+    try{
+
+        if(!document.hidden && webcam.readyState>=2){
+
+            const predictions =
+            await phoneModel.detect(webcam);
+
+            if(!running || document.hidden) return schedulePhone();
+
+            phoneCanvas.width = webcam.videoWidth;
+            phoneCanvas.height = webcam.videoHeight;
+
+            phoneCtx.clearRect(
+                0,
+                0,
+                phoneCanvas.width,
+                phoneCanvas.height
+            );
+
+            const phones = predictions.filter(
+                item => item.class==="cell phone" &&
+                item.score>=0.6
+            );
+
+            phones.forEach(item=>{
+
+                const [x,y,w,h] = item.bbox;
+
+                phoneCtx.strokeStyle = "#ff4f6e";
+
+                phoneCtx.lineWidth = 4;
+
+                phoneCtx.strokeRect(x,y,w,h);
+
+                phoneCtx.fillStyle = "#ff4f6e";
+
+                phoneCtx.font = "18px Arial";
+
+                phoneCtx.fillText(
+                    "Mobile Phone "+
+                    Math.round(item.score*100)+"%",
+                    x,
+                    Math.max(20,y-10)
+                );
+
+            });
+
+            setStatus(
+                "phoneStatus",
+
+                phones.length>0
+                ? "⚠ Mobile Phone Detected"
+                : "✔ No Mobile Phone Detected",
+
+                phones.length>0
+                ? "#ff4f6e"
+                : "#3bffd4"
+            );
+
+            checkMobileDetection(phones.length>0);
+
+        }
+
+    }catch(error){
+
+        if(!running) return;
+
+        console.error(error);
+
+        setStatus(
+            "phoneStatus",
+            "Mobile Detection Error",
+            "#ff4f6e"
+        );
+
+        setStatus(
+            "mobileEngine",
+            "Mobile Detection Unavailable",
+            "#ff4f6e"
+        );
+
+        addLog("Mobile detection failed");
+
+        return;
+
+    }
+
+    schedulePhone();
+
+}
+
+function schedulePhone(){
+
+    if(running){
+        setTimeout(detectPhone,700);
+    }
+
+}
+
+async function loadPhoneDetection(){
+
+    try{
+
+        phoneModel = await cocoSsd.load({
+            base:"lite_mobilenet_v2"
+        });
+
+        if(!running) return;
+
+        setStatus(
+            "mobileEngine",
+            "✔ Mobile Detection Active",
+            "#3bff8a"
+        );
+
+        addLog("Mobile detection model loaded");
+
+        detectPhone();
+
+    }catch(error){
+
+        console.error(error);
+
+        setStatus(
+            "mobileEngine",
+            "Mobile Model Loading Failed",
+            "#ff4f6e"
+        );
+
+        setStatus(
+            "phoneStatus",
+            "Mobile model unavailable",
+            "#ff4f6e"
+        );
+
+        addLog("Unable to load mobile detection model");
+
+    }
+
+}
+
+async function startCamera(){
+
+    if(!running) return;
+
+    try{
+
+        stream =
+        await navigator.mediaDevices.getUserMedia({
+
+            video:{
+                width:640,
+                height:480
+            },
+
+            audio:false
+
+        });
+
+        if(!running){
+
+            stream.getTracks().forEach(
+                track=>track.stop()
+            );
+
+            return;
+
+        }
+
+        webcam.srcObject = stream;
+
+        await webcam.play();
+
+        if(!running) return;
+
+        setStatus(
+            "camStatus",
+            "✔ Camera Access Granted",
+            "#3bff8a"
+        );
+
+        addLog("Camera initialized");
+
+        await Promise.all([
+            loadFaceDetection(),
+            loadPhoneDetection()
+        ]);
+
+    }catch(error){
+
+        console.error(error);
+
+        setStatus(
+            "camStatus",
+            "Camera Access Failed",
+            "#ff4f6e"
+        );
+
+        addLog("Unable to access camera");
+
+    }
+
+}
+
+async function enterFullscreen(){
+
+    if(!running) return;
+
+    try{
+
+        if(!document.fullscreenElement){
+
+            await document.documentElement.requestFullscreen();
+
+        }
+
+    }catch(error){
+
+        addLog("Fullscreen is unavailable");
+
+    }
+
+}
+
+document.addEventListener("visibilitychange",()=>{
+
+    if(!running || ending) return;
+
+    if(document.hidden){
+
+        if(tabAlreadyHidden) return;
+
+        tabAlreadyHidden = true;
+
+        tabSwitches++;
+
+        phoneVisibleSince = null;
+        phoneAbsentSince = null;
+
+        Object.keys(conditions).forEach(key=>{
+
+            if(conditions[key]){
+                conditions[key].since = null;
+            }
+
+        });
+
+        recordWarning(
+            "Tab Switch",
+            "Student switched tab",
+            1.5
+        );
+
+    }else{
+
+        tabAlreadyHidden = false;
+
+        updateMetrics();
+
+        if(tabSwitches === 1){
+
+            showPopup(
+                "⚠ Tab Warning 1/2: Do not switch tabs."
+            );
+
+        }else if(tabSwitches === 2){
+
+            showPopup(
+                "⚠ Final Warning 2/2: Next tab switch will terminate the exam."
+            );
+
+        }
+
+    }
+
+});
+
+window.addEventListener("pagehide",()=>{
+
+    saveExamState();
+
+});
+
+async function endExam(terminated=false,reason=""){
+
+    if(ending) return;
+
+    ending = true;
+    running = false;
+
+    saveExamState();
+
+    document.getElementById("endButton").disabled = true;
+
+    if(stream){
+
+        stream.getTracks().forEach(
+            track=>track.stop()
+        );
+
+    }
+
+    localStorage.setItem(
+        "totalWarnings",
+        warnings
+    );
+
+    localStorage.setItem(
+        "tabSwitches",
+        tabSwitches
+    );
+
+    localStorage.setItem(
+        "mobileDetections",
+        mobileDetections
+    );
+
+    localStorage.setItem(
+        "riskScore",
+        risk.toFixed(1)
+    );
+
+    localStorage.setItem(
+        "examStatus",
+        terminated ? "Terminated" : "Completed"
+    );
+
+    localStorage.setItem(
+        "terminationReason",
+        reason
+    );
+
+    if(terminated){
+
+        setStatus(
+            "examState",
+            "❌ Exam Terminated",
+            "#ff4f6e"
+        );
+
+        showPopup(
+            "❌ Exam Terminated: " + reason
+        );
+
+        addLog(
+            "Exam terminated: " + reason
+        );
+
+        await saveActivity(
+            "Exam Terminated",
+            "Exam terminated: " + reason
+        );
+
+    }else{
+
+        setStatus(
+            "examState",
+            "✔ Exam Completed",
+            "#3bff8a"
+        );
+
+        await saveActivity(
+            "Exam Ended",
+            "Student ended exam"
+        );
+
+    }
+
+    finished = true;
+
+    saveExamState();
+
+    window.location.replace("End.html");
+
+}
+
+function initializeExam(){
+
+    if(!studentName) return;
+
+    updateMetrics();
+
+    renderLogs();
+
+    if(tabSwitches >= 3){
+
+        endExam(
+            true,
+            "Three tab switches detected"
+        );
+
+        return;
+
+    }
+
+    if(mobileDetections >= 2){
+
+        endExam(
+            true,
+            "Repeated mobile phone detection"
+        );
+
+        return;
+
+    }
+
+    if(examData.student){
+
+        addLog("Exam session restored");
+
+    }else{
+
+        addLog("Exam monitoring initialized");
+
+    }
+
+    startCamera();
+
+}
+
+initializeExam();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exam Ended</title>
+
+<style>
+
+body{
+    margin:0;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:#0a0d14;
+    font-family:Arial,sans-serif;
+    color:white;
+}
+
+.container{
+    width:90%;
+    max-width:700px;
+    background:#111827;
+    padding:40px;
+    border-radius:20px;
+    text-align:center;
+    box-shadow:0 0 40px rgba(0,0,0,0.5);
+}
+
+h1{
+    color:#ff4f6e;
+    font-size:42px;
+    margin-bottom:10px;
+}
+
+.success{
+    color:#3bffd4;
+}
+
+.card{
+    background:#1f2937;
+    padding:20px;
+    border-radius:15px;
+    margin-top:25px;
+    text-align:left;
+}
+
+.card p{
+    margin:12px 0;
+    font-size:18px;
+}
+
+.warning{
+    color:#ff9240;
+    font-weight:bold;
+}
+
+button{
+    margin-top:30px;
+    width:100%;
+    padding:16px;
+    border:none;
+    border-radius:12px;
+    background:#3bffd4;
+    font-size:18px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.small{
+    margin-top:20px;
+    color:#9ca3af;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Exam Session Ended</h1>
+
+<p class="success">
+EduGuard AI Monitoring Completed
+</p>
+
+<div class="card">
+
+<p>
+Student :
+<span id="studentName"></span>
+</p>
+
+<p>
+Exam :
+CS401 Algorithms
+</p>
+
+<p class="warning">
+⚠ AI detected suspicious activities during the exam session.
+</p>
+
+<p>
+Possible Reasons:
+</p>
+
+<p>• Multiple tab switching</p>
+<p>• Looking away from screen</p>
+<p>• Mobile phone detection</p>
+<p>• Head movement anomalies</p>
+
+</div>
+
+<p class="small">
+Your exam activity has been securely recorded and sent to the administrator for review.
+</p>
+
+<button onclick="goHome()">
+Return to Home
+</button>
+
+</div>
+
+<script>
+
+// LOAD STUDENT NAME
+const studentName = localStorage.getItem("studentName");
+
+document.getElementById("studentName").innerText =
+studentName || "sharan";
+
+// BUTTON
+function endExam(){
+
+    alert("Exam session ended");
+
+    window.location.href="End.html";
+
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduGuard AI Student Login</title>
+
+<style>
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    min-height:100vh;
+    background:#0a0d14;
+    color:white;
+    font-family:Arial,sans-serif;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.login-box{
+    width:420px;
+    max-width:95%;
+    background:#111827;
+    padding:35px;
+    border-radius:18px;
+    border:1px solid #283548;
+}
+
+h1{
+    color:#3bffd4;
+    text-align:center;
+}
+
+.subtitle{
+    text-align:center;
+    color:#9ca3af;
+    margin-bottom:30px;
+}
+
+label{
+    display:block;
+    margin-top:15px;
+    margin-bottom:8px;
+}
+
+input{
+    width:100%;
+    padding:14px;
+    background:#1f2937;
+    color:white;
+    border:1px solid #374151;
+    border-radius:8px;
+    outline:none;
+}
+
+input:focus{
+    border-color:#3bffd4;
+}
+
+button{
+    width:100%;
+    background:#3bffd4;
+    color:black;
+    border:none;
+    padding:15px;
+    margin-top:25px;
+    border-radius:8px;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+button:disabled{
+    opacity:0.6;
+}
+
+.rules{
+    background:#1f2937;
+    padding:15px;
+    border-radius:10px;
+    font-size:14px;
+    line-height:1.7;
+    margin-top:20px;
+}
+
+#error{
+    color:#ff4f6e;
+    text-align:center;
+}
+
+a{
+    color:#3bffd4;
+    display:block;
+    text-align:center;
+    margin-top:20px;
+    text-decoration:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="login-box">
+
+    <h1>EduGuard AI</h1>
+
+    <p class="subtitle">Student Examination Portal</p>
+
+    <form id="loginForm">
+
+        <label>Student Name</label>
+
+        <input
+            type="text"
+            id="name"
+            placeholder="Enter your name"
+            required>
+
+        <label>Email Address</label>
+
+        <input
+            type="email"
+            id="email"
+            placeholder="Enter your email"
+            required>
+
+        <label>Password</label>
+
+        <input
+            type="password"
+            id="password"
+            placeholder="Enter your password"
+            required>
+
+        <div class="rules">
+
+            <strong style="color:#3bffd4">
+                Examination Instructions
+            </strong>
+
+            <p>Total Questions: 10</p>
+
+            <p>Duration: 10 Minutes</p>
+
+            <p>Mobile Phone: 1 warning allowed.</p>
+
+            <p>Tab Switching: 2 warnings allowed.</p>
+
+            <p>Webcam access is required.</p>
+
+        </div>
+
+        <button type="submit" id="startButton">
+            Start Examination
+        </button>
+
+        <p id="error"></p>
+
+    </form>
+
+    <a href="login.html">Back to Home</a>
+
+</div>
+
+<script>
+
+const form = document.getElementById("loginForm");
+
+form.addEventListener("submit",async function(event){
+
+    event.preventDefault();
+
+    const studentName =
+        document.getElementById("name").value.trim();
+
+    const button =
+        document.getElementById("startButton");
+
+    const errorMessage =
+        document.getElementById("error");
+
+    if(!studentName){
+
+        errorMessage.textContent =
+            "Please enter your name.";
+
+        return;
+
+    }
+
+    button.disabled = true;
+
+    button.textContent = "Starting Examination...";
+
+    try{
+
+        const response = await fetch(
+
+            "http://localhost:5000/save-exam",
+
+            {
+
+                method:"POST",
+
+                headers:{
+                    "Content-Type":"application/json"
+                },
+
+                body:JSON.stringify({
+
+                    student:studentName,
+
+                    event:"Exam Started",
+
+                    details:"Student started examination"
+
+                }),
+
+                signal:AbortSignal.timeout(5000)
+
+            }
+
+        );
+
+        if(!response.ok){
+
+            throw new Error("Backend connection failed");
+
+        }
+
+        localStorage.setItem(
+            "studentName",
+            studentName
+        );
+
+        sessionStorage.removeItem("EduGuardExamState");
+
+        sessionStorage.removeItem("EduGuardRealExam");
+
+        localStorage.removeItem("studentResult");
+
+        localStorage.removeItem("totalWarnings");
+
+        localStorage.removeItem("tabSwitches");
+
+        localStorage.removeItem("mobileDetections");
+
+        localStorage.removeItem("riskScore");
+
+        localStorage.removeItem("terminationReason");
+
+        localStorage.setItem("examStatus","Active");
+
+        window.location.replace("exam.html");
+
+    }catch(error){
+
+        errorMessage.textContent =
+            "Unable to connect to backend. Run npm start.";
+
+        button.disabled = false;
+
+        button.textContent = "Start Examination";
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>

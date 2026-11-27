@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduGuard AI – Exam Malpractice Detection</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0d14;
+  --bg2: #0f1320;
+  --bg3: #151b2e;
+  --bg4: #1a2240;
+  --card: #111827;
+  --border: rgba(99,179,255,0.12);
+  --border2: rgba(99,179,255,0.22);
+  --cyan: #3bffd4;
+  --cyan2: #00d4aa;
+  --blue: #4f9eff;
+  --red: #ff4f6e;
+  --orange: #ff9240;
+  --green: #3bff8a;
+  --yellow: #ffe43b;
+  --text: #e8f0ff;
+  --muted: #7a8aaa;
+  --mono: 'Space Mono', monospace;
+  --sans: 'DM Sans', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 16px; line-height: 1.6; overflow-x: hidden; }
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1rem 2.5rem;
+  background: rgba(10,13,20,0.85);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo { display: flex; align-items: center; gap: 10px; }
+.logo-icon {
+  width: 36px; height: 36px; border-radius: 8px;
+  background: linear-gradient(135deg, #3bffd4 0%, #4f9eff 100%);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+.logo-text { font-size: 1.1rem; font-weight: 600; letter-spacing: -0.3px; }
+.logo-text span { color: var(--cyan); }
+.nav-links { display: flex; gap: 2rem; list-style: none; }
+.nav-links a { color: var(--muted); text-decoration: none; font-size: 0.9rem; font-weight: 400; transition: color 0.2s; }
+.nav-links a:hover { color: var(--text); }
+.nav-cta {
+  background: var(--cyan); color: #0a0d14; font-weight: 600; font-size: 0.875rem;
+  padding: 0.5rem 1.25rem; border-radius: 8px; border: none; cursor: pointer; transition: opacity 0.2s;
+  text-decoration: none;
+}
+.nav-cta:hover { opacity: 0.85; }
+
+/* HERO */
+.hero {
+  min-height: 100vh; display: flex; align-items: center;
+  padding: 7rem 2.5rem 4rem;
+  position: relative; overflow: hidden;
+}
+.hero-grid-bg {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(59,255,212,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(59,255,212,0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+.hero-glow {
+  position: absolute; top: 10%; left: 50%; transform: translateX(-50%);
+  width: 800px; height: 400px;
+  background: radial-gradient(ellipse, rgba(59,255,212,0.08) 0%, rgba(79,158,255,0.06) 40%, transparent 70%);
+  pointer-events: none;
+}
+.hero-inner { max-width: 1200px; margin: 0 auto; width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; position: relative; }
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(59,255,212,0.08); border: 1px solid rgba(59,255,212,0.2);
+  border-radius: 100px; padding: 4px 14px; font-size: 0.78rem;
+  color: var(--cyan); font-weight: 500; margin-bottom: 1.5rem; font-family: var(--mono);
+}
+.badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--cyan); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.85)} }
+.hero h1 { font-size: 3.4rem; font-weight: 600; line-height: 1.1; letter-spacing: -1px; margin-bottom: 1.25rem; }
+.hero h1 em { font-style: normal; color: var(--cyan); }
+.hero-desc { color: var(--muted); font-size: 1.05rem; line-height: 1.7; margin-bottom: 2rem; max-width: 480px; }
+.hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+.btn-primary {
+  background: var(--cyan); color: #0a0d14; font-weight: 600; font-size: 0.95rem;
+  padding: 0.75rem 1.75rem; border-radius: 10px; border: none; cursor: pointer;
+  transition: all 0.2s; text-decoration: none; display: inline-block;
+}
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(59,255,212,0.3); }
+.btn-secondary {
+  background: transparent; color: var(--text); font-weight: 500; font-size: 0.95rem;
+  padding: 0.75rem 1.75rem; border-radius: 10px; border: 1px solid var(--border2);
+  cursor: pointer; transition: all 0.2s; text-decoration: none; display: inline-block;
+}
+.btn-secondary:hover { border-color: var(--cyan); color: var(--cyan); }
+.hero-stats { display: flex; gap: 2rem; margin-top: 2.5rem; }
+.hero-stat {}
+.stat-num { font-size: 1.8rem; font-weight: 600; color: var(--text); font-family: var(--mono); }
+.stat-num span { color: var(--cyan); }
+.stat-label { font-size: 0.8rem; color: var(--muted); }
+
+/* MONITOR CARD (hero right) */
+.monitor-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  position: relative;
+}
+.monitor-topbar {
+  display: flex; align-items: center; gap: 8px;
+  padding: 0.75rem 1rem;
+  background: rgba(15,19,32,0.9);
+  border-bottom: 1px solid var(--border);
+}
+.dot { width: 10px; height: 10px; border-radius: 50%; }
+.dot-red { background: #ff5f5f; }
+.dot-yellow { background: #ffbd2e; }
+.dot-green { background: #28c941; }
+.monitor-title { font-size: 0.75rem; color: var(--muted); margin-left: auto; font-family: var(--mono); }
+.monitor-body { padding: 1rem; display: grid; grid-template-rows: auto auto; gap: 0.75rem; }
+.webcam-view {
+  border-radius: 10px; overflow: hidden; position: relative;
+  background: #05080f; aspect-ratio: 4/3;
+}
+.webcam-face {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: 60%; height: 60%;
+}
+.face-outline { fill: none; stroke: var(--cyan); stroke-width: 1.5; stroke-dasharray: 8 4; animation: rotateDash 8s linear infinite; }
+@keyframes rotateDash { to { stroke-dashoffset: -100; } }
+.face-box {
+  position: absolute; border: 2px solid var(--cyan); border-radius: 4px;
+  top: 18%; left: 28%; width: 44%; height: 55%;
+  box-shadow: 0 0 20px rgba(59,255,212,0.2);
+  animation: boxPulse 3s ease-in-out infinite;
+}
+@keyframes boxPulse { 0%,100%{box-shadow:0 0 20px rgba(59,255,212,0.2)} 50%{box-shadow:0 0 40px rgba(59,255,212,0.5)} }
+.face-corner {
+  position: absolute; width: 12px; height: 12px; border-color: var(--cyan); border-style: solid;
+}
+.fc-tl { top: -2px; left: -2px; border-width: 2px 0 0 2px; }
+.fc-tr { top: -2px; right: -2px; border-width: 2px 2px 0 0; }
+.fc-bl { bottom: -2px; left: -2px; border-width: 0 0 2px 2px; }
+.fc-br { bottom: -2px; right: -2px; border-width: 0 2px 2px 0; }
+.face-label {
+  position: absolute; bottom: 2%; left: 50%; transform: translateX(-50%);
+  background: rgba(59,255,212,0.1); border: 1px solid rgba(59,255,212,0.3);
+  color: var(--cyan); font-size: 0.65rem; font-family: var(--mono);
+  padding: 2px 8px; border-radius: 4px; white-space: nowrap;
+}
+.webcam-overlay {
+  position: absolute; top: 6px; left: 6px; right: 6px;
+  display: flex; justify-content: space-between; align-items: flex-start;
+}
+.cam-badge {
+  background: rgba(255,79,110,0.9); color: #fff;
+  font-size: 0.6rem; font-family: var(--mono); font-weight: 700;
+  padding: 2px 6px; border-radius: 4px;
+  display: flex; align-items: center; gap: 4px;
+}
+.rec-dot { width: 5px; height: 5px; background: #fff; border-radius: 50%; animation: blink 1.5s step-start infinite; }
+@keyframes blink { 50%{ opacity:0 } }
+.conf-badge {
+  background: rgba(0,0,0,0.6); color: var(--green);
+  font-size: 0.6rem; font-family: var(--mono); padding: 2px 6px; border-radius: 4px;
+}
+.scan-line {
+  position: absolute; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  animation: scan 3s ease-in-out infinite; top: 0;
+}
+@keyframes scan { 0%{top:0;opacity:0} 10%{opacity:1} 90%{opacity:1} 100%{top:100%;opacity:0} }
+.alert-strip {
+  display: flex; gap: 0.5rem; align-items: center;
+}
+.alert-item {
+  flex: 1; padding: 0.5rem 0.75rem; border-radius: 8px;
+  border: 1px solid; font-size: 0.72rem; font-family: var(--mono);
+  display: flex; align-items: center; gap: 6px;
+}
+.alert-ok { background: rgba(59,255,138,0.05); border-color: rgba(59,255,138,0.2); color: var(--green); }
+.alert-warn { background: rgba(255,146,64,0.07); border-color: rgba(255,146,64,0.25); color: var(--orange); animation: warnPulse 2s ease-in-out infinite; }
+@keyframes warnPulse { 0%,100%{background:rgba(255,146,64,0.07)} 50%{background:rgba(255,146,64,0.14)} }
+.alert-danger { background: rgba(255,79,110,0.07); border-color: rgba(255,79,110,0.25); color: var(--red); }
+.alert-icon { font-size: 10px; }
+.metric-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+.metric-item {
+  background: rgba(255,255,255,0.03); border-radius: 8px; padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+}
+.metric-label { font-size: 0.65rem; color: var(--muted); font-family: var(--mono); }
+.metric-val { font-size: 1rem; font-weight: 600; font-family: var(--mono); }
+.val-green { color: var(--green); }
+.val-red { color: var(--red); }
+.val-orange { color: var(--orange); }
+
+/* FEATURES */
+.section { padding: 5rem 2.5rem; }
+.section-inner { max-width: 1200px; margin: 0 auto; }
+.section-tag { font-family: var(--mono); font-size: 0.78rem; color: var(--cyan); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 0.75rem; }
+.section-title { font-size: 2.4rem; font-weight: 600; letter-spacing: -0.5px; line-height: 1.15; margin-bottom: 1rem; }
+.section-sub { color: var(--muted); font-size: 1rem; max-width: 520px; line-height: 1.7; margin-bottom: 3rem; }
+
+.features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+.feature-card {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 14px;
+  padding: 1.75rem; transition: border-color 0.25s, transform 0.25s;
+  cursor: default; position: relative; overflow: hidden;
+}
+.feature-card::before {
+  content: ''; position: absolute; inset: 0; border-radius: 14px;
+  background: radial-gradient(ellipse at 50% 0%, rgba(59,255,212,0.06) 0%, transparent 60%);
+  opacity: 0; transition: opacity 0.3s;
+}
+.feature-card:hover { border-color: rgba(59,255,212,0.35); transform: translateY(-3px); }
+.feature-card:hover::before { opacity: 1; }
+.feature-icon {
+  width: 44px; height: 44px; border-radius: 10px; margin-bottom: 1.1rem;
+  display: flex; align-items: center; justify-content: center; font-size: 22px;
+}
+.icon-cyan { background: rgba(59,255,212,0.1); }
+.icon-blue { background: rgba(79,158,255,0.1); }
+.icon-red { background: rgba(255,79,110,0.1); }
+.icon-orange { background: rgba(255,146,64,0.1); }
+.icon-green { background: rgba(59,255,138,0.1); }
+.icon-yellow { background: rgba(255,228,59,0.1); }
+.feature-title { font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem; }
+.feature-desc { color: var(--muted); font-size: 0.875rem; line-height: 1.6; }
+.feature-tag {
+  display: inline-block; margin-top: 0.75rem;
+  font-size: 0.7rem; font-family: var(--mono);
+  background: rgba(59,255,212,0.07); color: var(--cyan);
+  border: 1px solid rgba(59,255,212,0.15); padding: 2px 8px; border-radius: 4px;
+}
+
+/* DASHBOARD SECTION */
+.dashboard-section { background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.dashboard-layout { display: grid; grid-template-columns: 280px 1fr; gap: 0; min-height: 560px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); }
+.dash-sidebar { background: var(--bg3); border-right: 1px solid var(--border); padding: 1.25rem; }
+.dash-sidebar-title { font-size: 0.7rem; color: var(--muted); font-family: var(--mono); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 0.75rem; padding: 0 0.25rem; }
+.exam-list { display: flex; flex-direction: column; gap: 0.4rem; }
+.exam-item {
+  padding: 0.65rem 0.75rem; border-radius: 8px; cursor: pointer;
+  transition: background 0.2s; display: flex; align-items: center; gap: 10px; border: 1px solid transparent;
+}
+.exam-item:hover { background: rgba(255,255,255,0.04); }
+.exam-item.active { background: rgba(59,255,212,0.07); border-color: rgba(59,255,212,0.2); }
+.exam-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.ed-live { background: var(--red); animation: blink 1.2s step-start infinite; }
+.ed-warn { background: var(--orange); }
+.ed-ok { background: var(--green); }
+.exam-info { flex: 1; min-width: 0; }
+.exam-name { font-size: 0.83rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.exam-meta { font-size: 0.7rem; color: var(--muted); font-family: var(--mono); }
+.exam-count { font-size: 0.72rem; font-family: var(--mono); color: var(--muted); }
+.dash-main { background: var(--card); display: flex; flex-direction: column; }
+.dash-topbar { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.5rem; border-bottom: 1px solid var(--border); }
+.dash-exam-title { font-size: 1rem; font-weight: 600; }
+.dash-exam-sub { font-size: 0.78rem; color: var(--muted); }
+.dash-status-row { display: flex; gap: 0.5rem; }
+.status-chip {
+  font-size: 0.7rem; font-family: var(--mono); padding: 3px 10px; border-radius: 100px;
+  border: 1px solid; display: flex; align-items: center; gap: 5px;
+}
+.chip-live { background: rgba(255,79,110,0.08); border-color: rgba(255,79,110,0.3); color: var(--red); }
+.chip-time { background: rgba(79,158,255,0.08); border-color: rgba(79,158,255,0.2); color: var(--blue); }
+.dash-content { flex: 1; padding: 1.25rem 1.5rem; display: grid; grid-template-rows: auto 1fr; gap: 1rem; }
+.dash-stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; }
+.dash-stat {
+  background: var(--bg3); border-radius: 10px; padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+}
+.ds-label { font-size: 0.68rem; color: var(--muted); font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.5px; }
+.ds-value { font-size: 1.5rem; font-weight: 600; font-family: var(--mono); margin-top: 2px; }
+.ds-change { font-size: 0.68rem; font-family: var(--mono); margin-top: 2px; }
+.change-up { color: var(--red); }
+.change-ok { color: var(--green); }
+.dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.dash-panel { background: var(--bg3); border-radius: 10px; padding: 1rem; border: 1px solid var(--border); }
+.panel-title { font-size: 0.78rem; font-weight: 600; color: var(--muted); font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 6px; }
+.incident-list { display: flex; flex-direction: column; gap: 0.5rem; }
+.incident {
+  display: flex; align-items: flex-start; gap: 8px;
+  padding: 0.5rem 0.6rem; border-radius: 7px; border-left: 3px solid;
+}
+.incident-high { background: rgba(255,79,110,0.06); border-color: var(--red); }
+.incident-med { background: rgba(255,146,64,0.06); border-color: var(--orange); }
+.incident-low { background: rgba(59,255,138,0.04); border-color: var(--green); }
+.incident-body { flex: 1; min-width: 0; }
+.incident-title { font-size: 0.8rem; font-weight: 500; }
+.incident-detail { font-size: 0.7rem; color: var(--muted); font-family: var(--mono); }
+.incident-time { font-size: 0.65rem; color: var(--muted); font-family: var(--mono); white-space: nowrap; }
+.incident-badge { font-size: 0.6rem; font-family: var(--mono); padding: 1px 6px; border-radius: 3px; font-weight: 700; }
+.badge-high { background: rgba(255,79,110,0.2); color: var(--red); }
+.badge-med { background: rgba(255,146,64,0.2); color: var(--orange); }
+.badge-low { background: rgba(59,255,138,0.12); color: var(--green); }
+
+/* Activity chart */
+.activity-bars { display: flex; align-items: flex-end; gap: 5px; height: 90px; }
+.act-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.act-bar { width: 100%; border-radius: 3px 3px 0 0; transition: opacity 0.2s; cursor: pointer; }
+.act-bar:hover { opacity: 0.75; }
+.act-lbl { font-size: 0.58rem; color: var(--muted); font-family: var(--mono); }
+
+/* HOW IT WORKS */
+.how-section {}
+.steps-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; }
+.steps-list { display: flex; flex-direction: column; gap: 1.5rem; }
+.step { display: flex; gap: 1.25rem; }
+.step-num {
+  width: 36px; height: 36px; border-radius: 8px;
+  background: rgba(59,255,212,0.08); border: 1px solid rgba(59,255,212,0.2);
+  color: var(--cyan); font-family: var(--mono); font-size: 0.85rem; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px;
+}
+.step-body {}
+.step-title { font-size: 1rem; font-weight: 600; margin-bottom: 0.35rem; }
+.step-desc { color: var(--muted); font-size: 0.875rem; line-height: 1.65; }
+.code-panel {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
+}
+.code-topbar {
+  padding: 0.6rem 1rem; background: var(--bg3);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 8px;
+}
+.code-file { font-size: 0.72rem; color: var(--muted); font-family: var(--mono); }
+.code-body { padding: 1.25rem; font-family: var(--mono); font-size: 0.78rem; line-height: 1.8; color: #a0b4cc; }
+.c-kw { color: #c678dd; }
+.c-fn { color: #61afef; }
+.c-str { color: #98c379; }
+.c-num { color: #d19a66; }
+.c-cmt { color: #5c6370; }
+.c-cy { color: var(--cyan); }
+.c-var { color: #e06c75; }
+
+/* RISK METER */
+.risk-section { background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.risk-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+.risk-visual {}
+.risk-gauge { position: relative; width: 300px; height: 170px; margin: 0 auto 1.5rem; }
+.gauge-arc { fill: none; }
+.gauge-track { stroke: rgba(255,255,255,0.06); }
+.gauge-fill { stroke: var(--red); stroke-linecap: round; transition: stroke-dashoffset 1s ease; }
+.gauge-fill.low { stroke: var(--green); }
+.gauge-fill.med { stroke: var(--orange); }
+.gauge-fill.high { stroke: var(--red); }
+.gauge-label { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); text-align: center; }
+.gauge-val { font-size: 2.5rem; font-weight: 600; font-family: var(--mono); color: var(--red); }
+.gauge-sub { font-size: 0.78rem; color: var(--muted); font-family: var(--mono); }
+.risk-factors { display: flex; flex-direction: column; gap: 0.6rem; }
+.risk-factor { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 1rem; }
+.rf-label { font-size: 0.83rem; color: var(--muted); }
+.rf-bar-wrap { grid-column: 1; background: rgba(255,255,255,0.05); border-radius: 3px; height: 4px; position: relative; }
+.rf-bar { height: 4px; border-radius: 3px; transition: width 0.8s ease; }
+.rf-pct { font-size: 0.7rem; font-family: var(--mono); color: var(--muted); white-space: nowrap; }
+.risk-scale { display: flex; justify-content: space-between; font-size: 0.68rem; color: var(--muted); font-family: var(--mono); margin-top: 0.25rem; }
+.risk-selector { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; }
+.risk-btn {
+  padding: 0.35rem 0.85rem; border-radius: 6px; border: 1px solid var(--border);
+  background: transparent; color: var(--muted); font-size: 0.78rem; font-family: var(--mono);
+  cursor: pointer; transition: all 0.2s;
+}
+.risk-btn.active { border-color: var(--cyan); color: var(--cyan); background: rgba(59,255,212,0.07); }
+
+/* TESTIMONIALS */
+.testi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+.testi-card {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; padding: 1.5rem;
+  display: flex; flex-direction: column; gap: 1rem;
+}
+.testi-quote { font-size: 0.9rem; color: var(--muted); line-height: 1.7; font-style: italic; }
+.testi-author { display: flex; align-items: center; gap: 10px; }
+.author-avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.75rem; font-weight: 600;
+}
+.av-a { background: rgba(59,255,212,0.15); color: var(--cyan); }
+.av-b { background: rgba(79,158,255,0.15); color: var(--blue); }
+.av-c { background: rgba(255,146,64,0.15); color: var(--orange); }
+.author-name { font-size: 0.85rem; font-weight: 600; }
+.author-role { font-size: 0.72rem; color: var(--muted); }
+.stars { color: var(--yellow); font-size: 0.75rem; letter-spacing: 2px; }
+
+/* CTA */
+.cta-section { padding: 6rem 2.5rem; }
+.cta-card {
+  max-width: 800px; margin: 0 auto; text-align: center;
+  background: var(--bg2); border: 1px solid rgba(59,255,212,0.2);
+  border-radius: 20px; padding: 4rem; position: relative; overflow: hidden;
+}
+.cta-glow {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: 500px; height: 200px;
+  background: radial-gradient(ellipse, rgba(59,255,212,0.08) 0%, transparent 65%);
+  pointer-events: none;
+}
+.cta-card h2 { font-size: 2.4rem; font-weight: 600; letter-spacing: -0.5px; margin-bottom: 1rem; }
+.cta-card p { color: var(--muted); margin-bottom: 2rem; font-size: 1rem; }
+.cta-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+/* FOOTER */
+footer {
+  border-top: 1px solid var(--border); padding: 3rem 2.5rem;
+}
+.footer-inner { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1.5fr repeat(3, 1fr); gap: 3rem; }
+.footer-brand p { color: var(--muted); font-size: 0.875rem; margin-top: 0.75rem; line-height: 1.6; max-width: 240px; }
+.footer-col-title { font-size: 0.78rem; font-weight: 600; font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); margin-bottom: 1rem; }
+.footer-links { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
+.footer-links a { color: var(--muted); text-decoration: none; font-size: 0.875rem; transition: color 0.2s; }
+.footer-links a:hover { color: var(--text); }
+.footer-bottom { max-width: 1200px; margin: 2rem auto 0; padding-top: 1.5rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+.footer-copy { font-size: 0.78rem; color: var(--muted); }
+.footer-legal { display: flex; gap: 1.5rem; }
+.footer-legal a { font-size: 0.78rem; color: var(--muted); text-decoration: none; }
+
+/* Live Alert Banner */
+.alert-banner {
+  position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 200;
+  background: var(--bg2); border: 1px solid rgba(255,79,110,0.4);
+  border-radius: 12px; padding: 1rem 1.25rem; max-width: 300px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  transform: translateX(120%); transition: transform 0.4s ease;
+}
+.alert-banner.show { transform: translateX(0); }
+.alert-banner-top { display: flex; align-items: center; gap: 8px; margin-bottom: 0.4rem; }
+.alert-banner-icon { width: 28px; height: 28px; background: rgba(255,79,110,0.15); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+.alert-banner-title { font-size: 0.85rem; font-weight: 600; color: var(--red); }
+.alert-banner-sub { font-size: 0.78rem; color: var(--muted); }
+.alert-banner-time { font-size: 0.68rem; font-family: var(--mono); color: var(--muted); margin-top: 0.25rem; }
+.alert-close { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 1rem; margin-left: auto; padding: 0; line-height: 1; }
+
+/* Smooth animations */
+.fade-in { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; }
+.fade-in.visible { opacity: 1; transform: none; }
+
+@media (max-width: 900px) {
+  .hero-inner { grid-template-columns: 1fr; }
+  .features-grid { grid-template-columns: 1fr 1fr; }
+  .dashboard-layout { grid-template-columns: 1fr; }
+  .steps-layout { grid-template-columns: 1fr; }
+  .risk-layout { grid-template-columns: 1fr; }
+  .testi-grid { grid-template-columns: 1fr; }
+  .footer-inner { grid-template-columns: 1fr 1fr; }
+  .dash-stats-row { grid-template-columns: repeat(2, 1fr); }
+  nav { padding: 1rem 1.25rem; }
+  .nav-links { display: none; }
+  .hero h1 { font-size: 2.4rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <div class="logo-icon">🛡️</div>
+    <div class="logo-text">Edu<span>Guard</span> AI</div>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#dashboard">Dashboard</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+  </ul>
+  <a href="#demo" class="nav-cta">Request Demo</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-inner">
+    <div class="hero-left">
+      <div class="hero-badge">
+        <span class="badge-dot"></span>
+        AI-Powered Proctoring System v2.4
+      </div>
+      <h1>Detect Exam<br><em>Malpractice</em><br>in Real Time</h1>
+      <p class="hero-desc">EduGuard AI uses advanced computer vision and behavioral analytics to monitor webcam activity, track face presence, and detect tab switching — ensuring academic integrity at scale.</p>
+      <div class="hero-actions">
+        <a href="./trial.html" class="btn-primary">Start</a>
+        <a href="#how" class="btn-secondary">See How It Works →</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="stat-num">98<span>%</span></div>
+          <div class="stat-label">Detection accuracy</div>
+        </div>
+        <div class="hero-stat">
+          <div class="stat-num">2<span>ms</span></div>
+          <div class="stat-label">Alert latency</div>
+        </div>
+        <div class="hero-stat">
+          <div class="stat-num">50<span>k+</span></div>
+          <div class="stat-label">Exams monitored</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="monitor-card">
+        <div class="monitor-topbar">
+          <span class="dot dot-red"></span>
+          <span class="dot dot-yellow"></span>
+          <span class="dot dot-green"></span>
+          <span class="monitor-title">LIVE PROCTORING SESSION</span>
+        </div>
+        <div class="monitor-body">
+          <div class="webcam-view">
+            <div class="scan-line"></div>
+            <svg width="100%" height="100%" viewBox="0 0 280 210" style="display:block;">
+              <!-- Background silhouette suggestion -->
+              <ellipse cx="140" cy="90" rx="38" ry="44" fill="rgba(59,255,212,0.04)" stroke="rgba(59,255,212,0.1)" stroke-width="1"/>
+              <ellipse cx="140" cy="165" rx="70" ry="50" fill="rgba(59,255,212,0.03)"/>
+              <!-- Scanning grid lines -->
+              <line x1="0" y1="70" x2="280" y2="70" stroke="rgba(59,255,212,0.05)" stroke-width="1"/>
+              <line x1="0" y1="140" x2="280" y2="140" stroke="rgba(59,255,212,0.05)" stroke-width="1"/>
+              <line x1="93" y1="0" x2="93" y2="210" stroke="rgba(59,255,212,0.05)" stroke-width="1"/>
+              <line x1="186" y1="0" x2="186" y2="210" stroke="rgba(59,255,212,0.05)" stroke-width="1"/>
+              <!-- Face bounding box -->
+              <rect x="100" y="38" width="80" height="100" rx="3" fill="none" stroke="var(--cyan)" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.9"/>
+              <!-- Corner brackets -->
+              <path d="M100 50 L100 38 L112 38" fill="none" stroke="var(--cyan)" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M168 38 L180 38 L180 50" fill="none" stroke="var(--cyan)" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M100 126 L100 138 L112 138" fill="none" stroke="var(--cyan)" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M168 138 L180 138 L180 126" fill="none" stroke="var(--cyan)" stroke-width="2.5" stroke-linecap="round"/>
+              <!-- Landmark dots -->
+              <circle cx="119" cy="72" r="2" fill="var(--cyan)" opacity="0.7"/>
+              <circle cx="161" cy="72" r="2" fill="var(--cyan)" opacity="0.7"/>
+              <circle cx="140" cy="88" r="2" fill="var(--cyan)" opacity="0.7"/>
+              <circle cx="128" cy="105" r="2" fill="var(--cyan)" opacity="0.5"/>
+              <circle cx="152" cy="105" r="2" fill="var(--cyan)" opacity="0.5"/>
+              <!-- Confidence bar bottom -->
+              <rect x="0" y="200" width="280" height="10" fill="rgba(0,0,0,0.4)"/>
+              <rect x="0" y="200" width="246" height="10" fill="rgba(59,255,212,0.25)"/>
+              <text x="8" y="208" fill="rgba(59,255,212,0.7)" font-size="7" font-family="monospace">FACE_CONF: 0.94</text>
+            </svg>
+            <div class="webcam-overlay">
+              <div class="cam-badge"><span class="rec-dot"></span> REC</div>
+              <div class="conf-badge">FACE DETECTED ✓</div>
+            </div>
+            <div class="face-label">ID: STU_00291 · Confidence 94%</div>
+          </div>
+          <div class="alert-strip">
+            <div class="alert-item alert-ok"><span class="alert-icon">✓</span> Face Visible</div>
+            <div class="alert-item alert-warn"><span class="alert-icon">⚠</span> Tab Switch</div>
+            <div class="alert-item alert-danger"><span class="alert-icon">✗</span> 2nd Person</div>
+          </div>
+          <div class="metric-row">
+            <div class="metric-item">
+              <div class="metric-label">Risk Score</div>
+              <div class="metric-val val-orange">6.4</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-label">Tab Switches</div>
+              <div class="metric-val val-red">3×</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-label">Gaze Focus</div>
+              <div class="metric-val val-green">87%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section" id="features">
+  <div class="section-inner">
+    <div class="section-tag">Detection Engine</div>
+    <h2 class="section-title">Multi-Layer Malpractice<br>Detection</h2>
+    <p class="section-sub">Six independent AI models run simultaneously to catch every form of cheating — from subtle gaze drift to unauthorized resource access.</p>
+    <div class="features-grid fade-in">
+      <div class="feature-card">
+        <div class="feature-icon icon-cyan">👁️</div>
+        <div class="feature-title">Real-Time Face Tracking</div>
+        <div class="feature-desc">MediaPipe-powered face mesh detects presence, orientation, and identity. Alerts trigger when the student looks away for more than 3 seconds.</div>
+        <div class="feature-tag">68 landmark model</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon icon-red">⚠️</div>
+        <div class="feature-title">Tab Switch Detection</div>
+        <div class="feature-desc">Browser Activity API monitors focus loss in real time. Each tab-away event is logged with timestamp, duration, and risk weight.</div>
+        <div class="feature-tag">Page Visibility API</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon icon-blue">👥</div>
+        <div class="feature-title">Multiple Person Alert</div>
+        <div class="feature-desc">Object detection flags when more than one face appears in the webcam frame. Secondary person presence triggers an immediate high-risk event.</div>
+        <div class="feature-tag">YOLO v8 integration</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon icon-orange">🎤</div>
+        <div class="feature-title">Audio Anomaly Detection</div>
+        <div class="feature-desc">Background noise analysis distinguishes silence, ambient sound, and speech. Whispered answers or external voice coaching is flagged automatically.</div>
+        <div class="feature-tag">VAD + speaker sep.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon icon-green">🖥️</div>
+        <div class="feature-title">Screen Share Monitoring</div>
+        <div class="feature-desc">When screen sharing is required, EduGuard analyzes the visible content for unauthorized browser windows, documents, or external resources.</div>
+        <div class="feature-tag">OCR + classification</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon icon-yellow">📊</div>
+        <div class="feature-title">Behavioral Risk Scoring</div>
+        <div class="feature-desc">Each incident is weighted and aggregated into a live risk score (0–10). Exam administrators receive ranked reports sorted by suspicion confidence.</div>
+        <div class="feature-tag">ML risk aggregation</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<section class="section dashboard-section" id="dashboard">
+  <div class="section-inner">
+    <div class="section-tag">Admin Interface</div>
+    <h2 class="section-title">Exam Control Dashboard</h2>
+    <p class="section-sub">Monitor every active exam session in one unified view. Filter by risk level, review incidents, and take action in real time.</p>
+    <div class="dashboard-layout fade-in">
+      <div class="dash-sidebar">
+        <div class="dash-sidebar-title">Active Exams</div>
+        <div class="exam-list">
+          <div class="exam-item active">
+            <span class="exam-dot ed-live"></span>
+            <div class="exam-info">
+              <div class="exam-name">CS401 – Algorithms</div>
+              <div class="exam-meta">23 students · 01:24 left</div>
+            </div>
+            <span class="exam-count" style="color:var(--red)">4⚠</span>
+          </div>
+          <div class="exam-item">
+            <span class="exam-dot ed-warn"></span>
+            <div class="exam-info">
+              <div class="exam-name">BIO201 – Genetics</div>
+              <div class="exam-meta">45 students · 00:42 left</div>
+            </div>
+            <span class="exam-count" style="color:var(--orange)">2⚠</span>
+          </div>
+          <div class="exam-item">
+            <span class="exam-dot ed-ok"></span>
+            <div class="exam-info">
+              <div class="exam-name">MATH301 – Calculus</div>
+              <div class="exam-meta">18 students · 00:15 left</div>
+            </div>
+            <span class="exam-count">0⚠</span>
+          </div>
+          <div class="exam-item">
+            <span class="exam-dot ed-ok"></span>
+            <div class="exam-info">
+              <div class="exam-name">PHY102 – Mechanics</div>
+              <div class="exam-meta">31 students · 00:58 left</div>
+            </div>
+            <span class="exam-count">0⚠</span>
+          </div>
+          <div class="exam-item">
+            <span class="exam-dot ed-warn"></span>
+            <div class="exam-info">
+              <div class="exam-name">ECO311 – Macro</div>
+              <div class="exam-meta">27 students · 02:10 left</div>
+            </div>
+            <span class="exam-count" style="color:var(--orange)">1⚠</span>
+          </div>
+        </div>
+      </div>
+      <div class="dash-main">
+        <div class="dash-topbar">
+          <div>
+            <div class="dash-exam-title">CS401 – Algorithms Midterm</div>
+            <div class="dash-exam-sub">Prof. Kavitha Sharma · Room A-104 Virtual</div>
+          </div>
+          <div class="dash-status-row">
+            <div class="status-chip chip-live"><span style="width:6px;height:6px;border-radius:50%;background:var(--red);animation:blink 1.2s step-start infinite;display:inline-block;"></span> LIVE</div>
+            <div class="status-chip chip-time">⏱ 01:24:08 remaining</div>
+          </div>
+        </div>
+        <div class="dash-content">
+          <div class="dash-stats-row">
+            <div class="dash-stat">
+              <div class="ds-label">Students Online</div>
+              <div class="ds-value" style="color:var(--green)">23</div>
+              <div class="ds-change change-ok">↑ all connected</div>
+            </div>
+            <div class="dash-stat">
+              <div class="ds-label">High Risk</div>
+              <div class="ds-value" style="color:var(--red)">4</div>
+              <div class="ds-change change-up">↑ 2 flagged</div>
+            </div>
+            <div class="dash-stat">
+              <div class="ds-label">Tab Switches</div>
+              <div class="ds-value" style="color:var(--orange)">17</div>
+              <div class="ds-change change-up">last 5 min</div>
+            </div>
+            <div class="dash-stat">
+              <div class="ds-label">Avg Risk Score</div>
+              <div class="ds-value" style="color:var(--cyan)">2.8</div>
+              <div class="ds-change change-ok">↓ normal range</div>
+            </div>
+          </div>
+          <div class="dash-grid">
+            <div class="dash-panel">
+              <div class="panel-title">
+                <span style="width:6px;height:6px;border-radius:50%;background:var(--red);animation:blink 1.2s step-start infinite;display:inline-block;"></span>
+                Incident Log
+              </div>
+              <div class="incident-list">
+                <div class="incident incident-high">
+                  <div class="incident-body">
+                    <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">
+                      <span class="incident-badge badge-high">HIGH</span>
+                      <span class="incident-title">Multiple faces detected</span>
+                    </div>
+                    <div class="incident-detail">STU_00291 · Camera feed shows 2 people</div>
+                  </div>
+                  <div class="incident-time">09:34:12</div>
+                </div>
+                <div class="incident incident-high">
+                  <div class="incident-body">
+                    <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">
+                      <span class="incident-badge badge-high">HIGH</span>
+                      <span class="incident-title">Face absent for 18s</span>
+                    </div>
+                    <div class="incident-detail">STU_00178 · Student left frame</div>
+                  </div>
+                  <div class="incident-time">09:31:48</div>
+                </div>
+                <div class="incident incident-med">
+                  <div class="incident-body">
+                    <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">
+                      <span class="incident-badge badge-med">MED</span>
+                      <span class="incident-title">Tab switch × 4</span>
+                    </div>
+                    <div class="incident-detail">STU_00312 · Rapid consecutive switches</div>
+                  </div>
+                  <div class="incident-time">09:29:05</div>
+                </div>
+                <div class="incident incident-low">
+                  <div class="incident-body">
+                    <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">
+                      <span class="incident-badge badge-low">LOW</span>
+                      <span class="incident-title">Gaze deviation</span>
+                    </div>
+                    <div class="incident-detail">STU_00441 · Eyes off screen 6s</div>
+                  </div>
+                  <div class="incident-time">09:27:31</div>
+                </div>
+              </div>
+            </div>
+            <div class="dash-panel">
+              <div class="panel-title">🔍 Activity Heatmap (last 30 min)</div>
+              <div class="activity-bars" id="actBars"></div>
+              <div style="display:flex;justify-content:space-between;margin-top:4px;">
+                <span style="font-size:0.62rem;color:var(--muted);font-family:var(--mono)">-30m</span>
+                <span style="font-size:0.62rem;color:var(--muted);font-family:var(--mono)">-15m</span>
+                <span style="font-size:0.62rem;color:var(--muted);font-family:var(--mono)">Now</span>
+              </div>
+              <div style="margin-top:0.75rem;display:flex;gap:0.75rem;flex-wrap:wrap;">
+                <div style="display:flex;align-items:center;gap:4px;font-size:0.68rem;color:var(--muted);font-family:var(--mono);">
+                  <span style="width:8px;height:8px;background:var(--red);border-radius:2px;"></span>High
+                </div>
+                <div style="display:flex;align-items:center;gap:4px;font-size:0.68rem;color:var(--muted);font-family:var(--mono);">
+                  <span style="width:8px;height:8px;background:var(--orange);border-radius:2px;"></span>Med
+                </div>
+                <div style="display:flex;align-items:center;gap:4px;font-size:0.68rem;color:var(--muted);font-family:var(--mono);">
+                  <span style="width:8px;height:8px;background:var(--blue);border-radius:2px;"></span>Low
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section how-section" id="how">
+  <div class="section-inner">
+    <div class="section-tag">Architecture</div>
+    <h2 class="section-title">How EduGuard AI Works</h2>
+    <p class="section-sub">A lightweight browser SDK runs on the student's device. All processing happens client-side for privacy; only anonymized violation events are sent to the server.</p>
+    <div class="steps-layout fade-in">
+      <div class="steps-list">
+        <div class="step">
+          <div class="step-num">01</div>
+          <div class="step-body">
+            <div class="step-title">Browser SDK Initialization</div>
+            <div class="step-desc">A single &lt;script&gt; tag integrates EduGuard into any LMS. On exam start, it requests webcam and microphone permissions and initializes the detection pipeline.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">02</div>
+          <div class="step-body">
+            <div class="step-title">Continuous Multi-Signal Analysis</div>
+            <div class="step-desc">At 30fps, the webcam feed is processed by a quantized TFLite model running on-device. Face detection, landmark tracking, and gaze estimation run in a shared Web Worker.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">03</div>
+          <div class="step-body">
+            <div class="step-title">Behavioral Event Streaming</div>
+            <div class="step-desc">Anomaly events are batched and streamed via WebSocket to the EduGuard server. Each event carries a timestamp, student ID, incident type, and confidence score.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">04</div>
+          <div class="step-body">
+            <div class="step-title">Risk Aggregation & Alerting</div>
+            <div class="step-desc">The server aggregates events into a live risk score per student. Thresholds trigger automated alerts to proctors, optional session pauses, or automatic flagging for review.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">05</div>
+          <div class="step-body">
+            <div class="step-title">Post-Exam Audit Report</div>
+            <div class="step-desc">After the exam, a full audit PDF is generated — with incident timeline, video clips (if consented), and a ranked list of students sorted by risk confidence.</div>
+          </div>
+        </div>
+      </div>
+      <div class="code-panel">
+        <div class="code-topbar">
+          <span class="dot dot-red"></span>
+          <span class="dot dot-yellow"></span>
+          <span class="dot dot-green"></span>
+          <span class="code-file">eduguard-sdk.js</span>
+        </div>
+        <div class="code-body">
+<span class="c-cmt">// Initialize EduGuard proctoring session</span>
+<span class="c-kw">import</span> { EduGuard } <span class="c-kw">from</span> <span class="c-str">'@eduguard/sdk'</span>;<br>
+<span class="c-kw">const</span> <span class="c-cy">session</span> = <span class="c-kw">await</span> EduGuard.<span class="c-fn">start</span>({
+  examId: <span class="c-str">'CS401-2024-MID'</span>,
+  studentId: <span class="c-str">currentUser.id</span>,
+  thresholds: {
+    faceAbsence: <span class="c-num">5000</span>,   <span class="c-cmt">// ms</span>
+    tabSwitches: <span class="c-num">3</span>,       <span class="c-cmt">// count</span>
+    multiPerson: <span class="c-num">0.85</span>,    <span class="c-cmt">// confidence</span>
+    gazeDeviation: <span class="c-num">0.7</span>,  <span class="c-cmt">// threshold</span>
+  },
+});<br>
+<span class="c-cmt">// Real-time incident callbacks</span>
+session.<span class="c-fn">on</span>(<span class="c-str">'incident'</span>, (e) => {
+  <span class="c-kw">if</span> (e.severity === <span class="c-str">'HIGH'</span>) {
+    notifyProctor(e);
+    session.<span class="c-fn">snapshot</span>();
+  }
+  riskScore.<span class="c-fn">update</span>(e.weight);
+});<br>
+<span class="c-cmt">// Tab visibility tracking</span>
+<span class="c-fn">document</span>.<span class="c-fn">addEventListener</span>(
+  <span class="c-str">'visibilitychange'</span>, () => {
+  session.<span class="c-fn">emit</span>({
+    type: <span class="c-str">'TAB_SWITCH'</span>,
+    hidden: document.hidden,
+    ts: <span class="c-fn">Date.now</span>(),
+  });
+});<br>
+<span class="c-cmt">// Graceful shutdown on exam end</span>
+<span class="c-kw">await</span> session.<span class="c-fn">stop</span>();
+<span class="c-kw">const</span> report = session.<span class="c-fn">generateReport</span>();
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RISK METER -->
+<section class="section risk-section" id="risk">
+  <div class="section-inner">
+    <div class="risk-layout">
+      <div>
+        <div class="section-tag">Risk Engine</div>
+        <h2 class="section-title">Live Risk Score<br>Per Student</h2>
+        <p class="section-sub">Every behavioral signal is weighted and combined into a single risk score. Administrators set custom thresholds that trigger automatic actions.</p>
+        <div class="risk-selector">
+          <button class="risk-btn" onclick="setRisk('low', this)">Low Risk</button>
+          <button class="risk-btn active" onclick="setRisk('med', this)">Medium Risk</button>
+          <button class="risk-btn" onclick="setRisk('high', this)">High Risk</button>
+        </div>
+        <div class="risk-factors" id="riskFactors"></div>
+      </div>
+      <div class="risk-visual fade-in">
+        <div class="risk-gauge">
+          <svg width="300" height="160" viewBox="0 0 300 160">
+            <path d="M 20 140 A 130 130 0 0 1 280 140" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="18" stroke-linecap="round"/>
+            <path id="gaugePath" d="M 20 140 A 130 130 0 0 1 280 140" fill="none" stroke="var(--orange)" stroke-width="18" stroke-linecap="round" stroke-dasharray="408" stroke-dashoffset="200"/>
+          </svg>
+          <div class="gauge-label">
+            <div class="gauge-val" id="gaugeVal">5.2</div>
+            <div class="gauge-sub" id="gaugeSub">MEDIUM RISK</div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:0.68rem;color:var(--muted);font-family:var(--mono);margin-top:0.5rem;padding:0 1rem;">
+          <span style="color:var(--green)">0 SAFE</span>
+          <span style="color:var(--orange)">5 MEDIUM</span>
+          <span style="color:var(--red)">10 HIGH</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="section" id="testimonials">
+  <div class="section-inner">
+    <div class="section-tag">Social Proof</div>
+    <h2 class="section-title">Trusted by Institutions<br>Worldwide</h2>
+    <div class="testi-grid fade-in" style="margin-top:2.5rem;">
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <p class="testi-quote">"EduGuard caught 3 instances of sophisticated collusion our manual proctors would have missed. The behavioral scoring is remarkably precise."</p>
+        <div class="testi-author">
+          <div class="author-avatar av-a">KR</div>
+          <div>
+            <div class="author-name">Dr. Kavitha Reddy</div>
+            <div class="author-role">Dean of Examinations, IIT Bangalore</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <p class="testi-quote">"The tab-switch detection alone reduced suspicious activity by 67% in our first semester. Students know the system sees everything."</p>
+        <div class="testi-author">
+          <div class="author-avatar av-b">MP</div>
+          <div>
+            <div class="author-name">Michael Patterson</div>
+            <div class="author-role">Head of Online Learning, UCL London</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="stars">★★★★☆</div>
+        <p class="testi-quote">"Setup took 20 minutes. The post-exam audit reports are exactly what our academic integrity panel needs — timestamped evidence, ranked by severity."</p>
+        <div class="testi-author">
+          <div class="author-avatar av-c">SN</div>
+          <div>
+            <div class="author-name">Sunita Nair</div>
+            <div class="author-role">Ed-Tech Director, Manipal Academy</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="demo">
+  <div class="cta-card">
+    <div class="cta-glow"></div>
+    <div class="hero-badge" style="margin-bottom:1.25rem;">
+      <span class="badge-dot"></span>
+      Free 30-day trial · No credit card required
+    </div>
+    <h2>Ready to Secure Your<br>Online Exams?</h2>
+    <p>Join 200+ institutions already using EduGuard AI to maintain academic integrity at scale.</p>
+    <div class="cta-actions">
+      <a href="#" class="btn-primary">Start</a>
+      <a href="#" class="btn-secondary">Schedule a Demo</a>
+    </div>
+    <p style="font-size:0.78rem;color:var(--muted);margin-top:1.5rem;margin-bottom:0;">GDPR compliant · SOC 2 Type II · FERPA ready</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="nav-logo">
+        <div class="logo-icon">🛡️</div>
+        <div class="logo-text">Edu<span>Guard</span> AI</div>
+      </div>
+      <p>AI-powered exam proctoring that protects academic integrity without compromising student privacy.</p>
+    </div>
+    <div>
+      <div class="footer-col-title">Product</div>
+      <ul class="footer-links">
+        <li><a href="#">Features</a></li>
+        <li><a href="#">Dashboard</a></li>
+        <li><a href="#">Integrations</a></li>
+        <li><a href="#">Changelog</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Developers</div>
+      <ul class="footer-links">
+        <li><a href="#">API Docs</a></li>
+        <li><a href="#">SDK Reference</a></li>
+        <li><a href="#">Webhooks</a></li>
+        <li><a href="#">Status Page</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Company</div>
+      <ul class="footer-links">
+        <li><a href="#">About</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span class="footer-copy">© 2024 EduGuard AI. All rights reserved.</span>
+    <div class="footer-legal">
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Service</a>
+      <a href="#">Cookie Settings</a>
+    </div>
+  </div>
+</footer>
+
+<!-- Live Alert Banner -->
+<div class="alert-banner" id="alertBanner">
+  <div class="alert-banner-top">
+    <div class="alert-banner-icon">⚠️</div>
+    <div>
+      <div class="alert-banner-title">Malpractice Detected</div>
+    </div>
+    <button class="alert-close" onclick="dismissAlert()">✕</button>
+  </div>
+  <div class="alert-banner-sub" id="alertMsg">Multiple faces in frame — STU_00291 · CS401</div>
+  <div class="alert-banner-time" id="alertTime">Just now · Confidence 91%</div>
+</div>
+
+<script>
+// Activity bars
+const alerts = [2,1,1,0,3,1,0,2,4,5,2,1,3,6,4,2,1,0,1,3,2,4,7,5,3,2,4,6,8,5];
+const bars = document.getElementById('actBars');
+if (bars) {
+  alerts.forEach((v, i) => {
+    const col = document.createElement('div');
+    col.className = 'act-col';
+    const h = Math.max(8, v * 10);
+    const color = v >= 5 ? 'var(--red)' : v >= 3 ? 'var(--orange)' : 'var(--blue)';
+    col.innerHTML = `<div class="act-bar" style="height:${h}px;background:${color};" title="${v} incidents"></div>`;
+    bars.appendChild(col);
+  });
+}
+
+// Risk factors
+const riskData = {
+  low: {
+    val: '1.8', label: 'LOW RISK', color: 'var(--green)', dashoffset: 350,
+    factors: [
+      { name: 'Face visibility', pct: 98, color: 'var(--green)' },
+      { name: 'Tab switches', pct: 5, color: 'var(--green)' },
+      { name: 'Gaze focus', pct: 95, color: 'var(--green)' },
+      { name: 'Audio anomaly', pct: 2, color: 'var(--green)' },
+    ]
+  },
+  med: {
+    val: '5.2', label: 'MEDIUM RISK', color: 'var(--orange)', dashoffset: 205,
+    factors: [
+      { name: 'Face visibility', pct: 74, color: 'var(--orange)' },
+      { name: 'Tab switches', pct: 48, color: 'var(--orange)' },
+      { name: 'Gaze focus', pct: 61, color: 'var(--orange)' },
+      { name: 'Audio anomaly', pct: 30, color: 'var(--blue)' },
+    ]
+  },
+  high: {
+    val: '8.7', label: 'HIGH RISK', color: 'var(--red)', dashoffset: 50,
+    factors: [
+      { name: 'Face visibility', pct: 38, color: 'var(--red)' },
+      { name: 'Tab switches', pct: 85, color: 'var(--red)' },
+      { name: 'Gaze focus', pct: 22, color: 'var(--red)' },
+      { name: 'Audio anomaly', pct: 71, color: 'var(--orange)' },
+    ]
+  }
+};
+
+function setRisk(level, btn) {
+  document.querySelectorAll('.risk-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const d = riskData[level];
+  document.getElementById('gaugeVal').textContent = d.val;
+  document.getElementById('gaugeVal').style.color = d.color;
+  document.getElementById('gaugeSub').textContent = d.label;
+  document.getElementById('gaugePath').style.stroke = d.color;
+  document.getElementById('gaugePath').style.strokeDashoffset = d.dashoffset;
+  const rf = document.getElementById('riskFactors');
+  rf.innerHTML = d.factors.map(f => `
+    <div class="risk-factor">
+      <div class="rf-label">${f.name}</div>
+      <div class="rf-bar-wrap">
+        <div class="rf-bar" style="width:${f.pct}%;background:${f.color};"></div>
+      </div>
+      <div class="rf-pct">${f.pct}%</div>
+    </div>  '
+    
+    5
+    4
+    
+    4
+    4
+    4
+    
+      '
+  `).join('');
+}
+setRisk('med', document.querySelector('.risk-btn.active'));
+
+// Scroll fade-in
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.15 });
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+// Alert banner cycle
+const alertMessages = [
+  { msg: 'Multiple faces in frame — STU_00291 · CS401', time: 'Just now · Confidence 91%' },
+  { msg: 'Tab switch detected × 4 — STU_00312 · CS401', time: '12s ago · Medium severity' },
+  { msg: 'Face absent 18s — STU_00178 · BIO201', time: '34s ago · High severity' },
+  { msg: 'Audio anomaly detected — STU_00440 · ECO311', time: '1m ago · Low severity' },
+];
+let alertIdx = 0;
+function showAlert() {
+  const a = alertMessages[alertIdx % alertMessages.length];
+  document.getElementById('alertMsg').textContent = a.msg;
+  document.getElementById('alertTime').textContent = a.time;
+  document.getElementById('alertBanner').classList.add('show');
+  alertIdx++;
+  setTimeout(() => { document.getElementById('alertBanner').classList.remove('show'); }, 4500);
+}
+function dismissAlert() { document.getElementById('alertBanner').classList.remove('show'); }
+setTimeout(showAlert, 3000);
+setInterval(() => { showAlert(); }, 8000);
+</script>
+</body>
+</html>

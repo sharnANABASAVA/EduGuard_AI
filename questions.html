@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>EduGuard AI - Manage Questions</title>
+
+<style>
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    background:#0a0d14;
+    color:white;
+    font-family:Arial,sans-serif;
+}
+
+.sidebar{
+    width:240px;
+    height:100vh;
+    position:fixed;
+    background:#111827;
+    padding:22px 15px;
+    border-right:1px solid #263244;
+}
+
+.logo{
+    color:#3bffd4;
+    font-size:25px;
+    font-weight:bold;
+    margin-bottom:10px;
+}
+
+.subtitle{
+    color:#9ca3af;
+    font-size:13px;
+    margin-bottom:30px;
+}
+
+.menu{
+    display:block;
+    padding:15px;
+    color:#9ca3af;
+    text-decoration:none;
+    border-radius:9px;
+    margin-bottom:8px;
+}
+
+.menu:hover,
+.menu.active{
+    background:#153c38;
+    color:#3bffd4;
+}
+
+.main{
+    margin-left:240px;
+    padding:25px;
+}
+
+h1{
+    color:#3bffd4;
+    margin-top:0;
+}
+
+h2{
+    margin-top:0;
+    font-size:20px;
+}
+
+.card{
+    background:#111827;
+    padding:25px;
+    border:1px solid #263244;
+    border-radius:14px;
+    margin-bottom:20px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+}
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:20px;
+    margin-bottom:20px;
+}
+
+.stat{
+    background:#111827;
+    border:1px solid #263244;
+    padding:20px;
+    border-radius:12px;
+}
+
+.stat p{
+    color:#9ca3af;
+    margin-top:0;
+}
+
+.stat strong{
+    color:#3bffd4;
+    font-size:30px;
+}
+
+label{
+    display:block;
+    margin:15px 0 8px;
+    color:#d1d5db;
+}
+
+input,
+textarea,
+select{
+    width:100%;
+    padding:13px;
+    background:#1f2937;
+    border:1px solid #374151;
+    color:white;
+    border-radius:8px;
+    font-size:15px;
+    outline:none;
+}
+
+input:focus,
+textarea:focus,
+select:focus{
+    border-color:#3bffd4;
+}
+
+textarea{
+    resize:vertical;
+    min-height:90px;
+}
+
+button{
+    padding:13px 18px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:bold;
+    margin-top:12px;
+}
+
+button:disabled{
+    opacity:.5;
+    cursor:not-allowed;
+}
+
+.primary{
+    background:#3bffd4;
+    color:black;
+}
+
+.secondary{
+    background:#374151;
+    color:white;
+}
+
+.danger{
+    background:#ff4f6e;
+    color:white;
+}
+
+.upload{
+    border:2px dashed #374151;
+    padding:30px 15px;
+    border-radius:12px;
+    text-align:center;
+    margin-top:15px;
+}
+
+.upload:hover{
+    border-color:#3bffd4;
+}
+
+.upload-icon{
+    font-size:45px;
+}
+
+.hint{
+    color:#9ca3af;
+    font-size:13px;
+    line-height:1.7;
+}
+
+.question-card{
+    background:#1f2937;
+    padding:20px;
+    border-radius:10px;
+    margin-top:15px;
+    overflow-wrap:anywhere;
+}
+
+.question-title{
+    font-weight:bold;
+    font-size:17px;
+    line-height:1.5;
+}
+
+.option{
+    padding:10px;
+    background:#111827;
+    border-radius:7px;
+    margin:8px 0;
+}
+
+.correct{
+    color:#3bffd4;
+    border:1px solid #3bffd4;
+    background:#14352b;
+}
+
+.actions{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.publish{
+    width:100%;
+    font-size:17px;
+    padding:17px;
+}
+
+.message{
+    padding:14px;
+    border-radius:8px;
+    margin-bottom:20px;
+    display:none;
+}
+
+.success{
+    background:#14352b;
+    color:#3bffd4;
+}
+
+.error{
+    background:#41212b;
+    color:#ff4f6e;
+}
+
+.empty{
+    color:#9ca3af;
+    text-align:center;
+    padding:25px;
+}
+
+@media(max-width:900px){
+    .grid{
+        grid-template-columns:1fr;
+    }
+}
+
+@media(max-width:700px){
+    .sidebar{
+        position:relative;
+        width:100%;
+        height:auto;
+    }
+
+    .main{
+        margin-left:0;
+        padding:15px;
+    }
+
+    .stats{
+        grid-template-columns:1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+    <div class="logo">🛡 EduGuard AI</div>
+
+    <div class="subtitle">
+        Administration Portal
+    </div>
+
+    <a class="menu" href="admin.html">
+        ▦ Dashboard
+    </a>
+
+    <a class="menu active" href="questions.html">
+        📝 Manage Questions
+    </a>
+
+    <a class="menu" href="login.html">
+        ← Return Home
+    </a>
+
+</aside>
+
+<main class="main">
+
+    <h1>Manage Examination Questions</h1>
+
+    <p class="hint">
+        Create, upload, edit and publish examination questions.
+    </p>
+
+    <div id="message" class="message"></div>
+
+    <div class="stats">
+
+        <div class="stat">
+            <p>Total Questions</p>
+            <strong id="totalQuestions">0</strong>
+        </div>
+
+        <div class="stat">
+            <p>Duration</p>
+            <strong id="durationDisplay">10 min</strong>
+        </div>
+
+        <div class="stat">
+            <p>Total Marks</p>
+            <strong id="totalMarks">0</strong>
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <h2>Examination Settings</h2>
+
+        <label>Examination Name</label>
+
+        <input
+            id="examTitle"
+            value="Computer Science Examination">
+
+        <div class="grid">
+
+            <div>
+
+                <label>Duration in Minutes</label>
+
+                <input
+                    type="number"
+                    id="duration"
+                    value="10"
+                    min="1"
+                    max="300"
+                    oninput="updateStats()">
+
+            </div>
+
+            <div>
+
+                <label>Passing Percentage</label>
+
+                <input
+                    type="number"
+                    id="passingPercentage"
+                    value="40"
+                    min="0"
+                    max="100">
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="grid">
+
+        <div class="card">
+
+            <h2>Upload Question Bank</h2>
+
+            <p class="hint">
+                Upload questions using a CSV or JSON file.
+                Uploaded questions will be added to the current list.
+            </p>
+
+            <div class="upload">
+
+                <div class="upload-icon">📤</div>
+
+                <h3>Select Question File</h3>
+
+                <input
+                    type="file"
+                    id="questionFile"
+                    accept=".csv,.json">
+
+                <button
+                    class="primary"
+                    onclick="uploadQuestions()">
+
+                    Upload Questions
+
+                </button>
+
+            </div>
+
+            <button
+                class="secondary"
+                onclick="downloadTemplate()">
+
+                Download CSV Template
+
+            </button>
+
+            <p class="hint">
+                CSV columns:<br>
+                question, optionA, optionB, optionC,
+                optionD, answer
+            </p>
+
+            <p class="hint">
+                Correct answers must be A, B, C or D.
+            </p>
+
+        </div>
+
+        <div class="card">
+
+            <h2 id="formTitle">
+                Add Question Manually
+            </h2>
+
+            <form id="questionForm">
+
+                <label>Question</label>
+
+                <textarea
+                    id="question"
+                    placeholder="Enter examination question"
+                    required></textarea>
+
+                <label>Option A</label>
+
+                <input id="optionA" required>
+
+                <label>Option B</label>
+
+                <input id="optionB" required>
+
+                <label>Option C</label>
+
+                <input id="optionC" required>
+
+                <label>Option D</label>
+
+                <input id="optionD" required>
+
+                <label>Correct Answer</label>
+
+                <select id="correctAnswer" required>
+
+                    <option value="">
+                        Select correct answer
+                    </option>
+
+                    <option value="0">Option A</option>
+                    <option value="1">Option B</option>
+                    <option value="2">Option C</option>
+                    <option value="3">Option D</option>
+
+                </select>
+
+                <button
+                    type="submit"
+                    class="primary"
+                    id="addButton">
+
+                    + Add Question
+
+                </button>
+
+                <button
+                    type="button"
+                    class="secondary"
+                    onclick="resetForm()">
+
+                    Clear
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <h2>Question Bank</h2>
+
+        <input
+            id="search"
+            placeholder="Search questions..."
+            oninput="renderQuestions()">
+
+        <div id="questionList"></div>
+
+        <div class="actions">
+
+            <button
+                class="secondary"
+                onclick="exportQuestions()">
+
+                Export Questions
+
+            </button>
+
+            <button
+                class="danger"
+                onclick="clearQuestions()">
+
+                Remove All Draft Questions
+
+            </button>
+
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <h2>Publish Examination</h2>
+
+        <p class="hint">
+            Publish the question bank to make it available
+            for new student examinations.
+        </p>
+
+        <button
+            id="publishButton"
+            class="primary publish"
+            onclick="publishExam()">
+
+            Publish Examination
+
+        </button>
+
+    </div>
+
+</main>
+
+<script>
+
+const API = "http://localhost:5000";
+
+let questions = [];
+
+let editingIndex = -1;
+
+let publishing = false;
+
+const letters = ["A","B","C","D"];
+
+function element(id){
+    return document.getElementById(id);
+}
+
+function showMessage(text,type="success"){
+
+    const message = element("message");
+
+    message.textContent = text;
+
+    message.className = "message " + type;
+
+    message.style.display = "block";
+
+    window.scrollTo({
+        top:0,
+        behavior:"smooth"
+    });
+
+}
+
+function updateStats(){
+
+    element("totalQuestions").textContent =
+        questions.length;
+
+    element("totalMarks").textContent =
+        questions.length;
+
+    element("durationDisplay").textContent =
+        element("duration").value + " min";
+
+}
+
+function resetForm(){
+
+    editingIndex = -1;
+
+    element("questionForm").reset();
+
+    element("formTitle").textContent =
+        "Add Question Manually";
+
+    element("addButton").textContent =
+        "+ Add Question";
+
+}
+
+function normalizeQuestion(q,index){
+
+    if(!q || typeof q !== "object"){
+        throw new Error(
+            "Invalid question " + (index+1)
+        );
+    }
+
+    const question = String(
+        q.question || ""
+    ).trim();
+
+    if(
+        !question ||
+        !Array.isArray(q.options) ||
+        q.options.length !== 4
+    ){
+        throw new Error(
+            "Invalid question " + (index+1)
+        );
+    }
+
+    const options = q.options.map(
+        option => String(option ?? "").trim()
+    );
+
+    if(options.some(option=>!option)){
+        throw new Error(
+            "Empty option in question " + (index+1)
+        );
+    }
+
+    if(
+        q.answer === "" ||
+        q.answer === null ||
+        q.answer === undefined
+    ){
+        throw new Error(
+            "Missing answer in question " + (index+1)
+        );
+    }
+
+    let answer = q.answer;
+
+    if(typeof answer === "string"){
+
+        answer = answer.trim().toUpperCase();
+
+        if(letters.includes(answer)){
+            answer = letters.indexOf(answer);
+        }else{
+            answer = Number(answer);
+        }
+
+    }
+
+    if(
+        !Number.isInteger(answer) ||
+        answer < 0 ||
+        answer > 3
+    ){
+        throw new Error(
+            "Invalid answer in question " + (index+1)
+        );
+    }
+
+    return {
+        question,
+        options,
+        answer
+    };
+
+}
+
+element("questionForm").addEventListener(
+    "submit",
+    function(event){
+
+        event.preventDefault();
+
+        try{
+
+            const question = normalizeQuestion({
+
+                question:element("question").value,
+
+                options:[
+                    element("optionA").value,
+                    element("optionB").value,
+                    element("optionC").value,
+                    element("optionD").value
+                ],
+
+                answer:element("correctAnswer").value
+
+            },0);
+
+            if(editingIndex >= 0){
+
+                questions[editingIndex] = question;
+
+                showMessage(
+                    "Question updated successfully."
+                );
+
+            }else{
+
+                if(questions.length >= 500){
+                    throw new Error(
+                        "Maximum 500 questions allowed."
+                    );
+                }
+
+                questions.push(question);
+
+                showMessage(
+                    "Question added successfully."
+                );
+
+            }
+
+            resetForm();
+
+            renderQuestions();
+
+        }catch(error){
+
+            showMessage(error.message,"error");
+
+        }
+
+    }
+);
+
+function renderQuestions(){
+
+    const list = element("questionList");
+
+    const search = element("search")
+        .value.toLowerCase();
+
+    list.replaceChildren();
+
+    let visible = 0;
+
+    questions.forEach((q,index)=>{
+
+        if(
+            !q.question.toLowerCase().includes(search)
+        ){
+            return;
+        }
+
+        visible++;
+
+        const card = document.createElement("div");
+
+        card.className = "question-card";
+
+        const title = document.createElement("div");
+
+        title.className = "question-title";
+
+        title.textContent =
+            (index+1)+". "+q.question;
+
+        card.appendChild(title);
+
+        q.options.forEach((option,i)=>{
+
+            const div = document.createElement("div");
+
+            div.className = "option";
+
+            if(i === q.answer){
+
+                div.classList.add("correct");
+
+            }
+
+            div.textContent =
+                letters[i]+". "+option+
+                (i === q.answer
+                    ? " ✓ Correct Answer"
+                    : "");
+
+            card.appendChild(div);
+
+        });
+
+        const actions = document.createElement("div");
+
+        actions.className = "actions";
+
+        const edit = document.createElement("button");
+
+        edit.className = "primary";
+
+        edit.textContent = "Edit";
+
+        edit.onclick = ()=>editQuestion(index);
+
+        const remove = document.createElement("button");
+
+        remove.className = "danger";
+
+        remove.textContent = "Delete";
+
+        remove.onclick = ()=>deleteQuestion(index);
+
+        actions.append(edit,remove);
+
+        card.appendChild(actions);
+
+        list.appendChild(card);
+
+    });
+
+    if(!visible){
+
+        const empty = document.createElement("p");
+
+        empty.className = "empty";
+
+        empty.textContent = "No questions found.";
+
+        list.appendChild(empty);
+
+    }
+
+    updateStats();
+
+}
+
+function editQuestion(index){
+
+    const q = questions[index];
+
+    editingIndex = index;
+
+    element("question").value = q.question;
+
+    element("optionA").value = q.options[0];
+
+    element("optionB").value = q.options[1];
+
+    element("optionC").value = q.options[2];
+
+    element("optionD").value = q.options[3];
+
+    element("correctAnswer").value = q.answer;
+
+    element("formTitle").textContent =
+        "Edit Question "+(index+1);
+
+    element("addButton").textContent =
+        "Save Changes";
+
+    element("questionForm").scrollIntoView({
+        behavior:"smooth",
+        block:"center"
+    });
+
+}
+
+function deleteQuestion(index){
+
+    if(!confirm("Delete this draft question?")){
+        return;
+    }
+
+    questions.splice(index,1);
+
+    resetForm();
+
+    renderQuestions();
+
+    showMessage("Question removed from draft.");
+
+}
+
+function clearQuestions(){
+
+    if(!confirm("Remove all draft questions?")){
+        return;
+    }
+
+    questions = [];
+
+    resetForm();
+
+    renderQuestions();
+
+    showMessage(
+        "Draft cleared. Published examination is unchanged."
+    );
+
+}
+
+function parseCSV(text){
+
+    text = text.replace(/^\uFEFF/,"");
+
+    const rows = [];
+
+    let row = [];
+
+    let value = "";
+
+    let quoted = false;
+
+    for(let i=0;i<text.length;i++){
+
+        const char = text[i];
+
+        if(char === '"'){
+
+            if(quoted && text[i+1] === '"'){
+
+                value += '"';
+
+                i++;
+
+            }else{
+
+                quoted = !quoted;
+
+            }
+
+        }else if(char === "," && !quoted){
+
+            row.push(value.trim());
+
+            value = "";
+
+        }else if(
+            (char === "\n" || char === "\r") &&
+            !quoted
+        ){
+
+            row.push(value.trim());
+
+            if(row.some(cell=>cell !== "")){
+                rows.push(row);
+            }
+
+            row = [];
+
+            value = "";
+
+            if(char === "\r" && text[i+1] === "\n"){
+                i++;
+            }
+
+        }else{
+
+            value += char;
+
+        }
+
+    }
+
+    if(quoted){
+        throw new Error("Invalid CSV quotation.");
+    }
+
+    row.push(value.trim());
+
+    if(row.some(cell=>cell !== "")){
+        rows.push(row);
+    }
+
+    if(rows.length < 2){
+        throw new Error("CSV contains no questions.");
+    }
+
+    const headers = rows.shift().map(
+        value=>value.toLowerCase().trim()
+    );
+
+    const required = [
+        "question",
+        "optiona",
+        "optionb",
+        "optionc",
+        "optiond",
+        "answer"
+    ];
+
+    const indexes = required.map(
+        header=>headers.indexOf(header)
+    );
+
+    if(indexes.some(index=>index === -1)){
+        throw new Error(
+            "Invalid CSV columns. Use the CSV template."
+        );
+    }
+
+    return rows.map((row,index)=>{
+
+        return normalizeQuestion({
+
+            question:row[indexes[0]],
+
+            options:[
+                row[indexes[1]],
+                row[indexes[2]],
+                row[indexes[3]],
+                row[indexes[4]]
+            ],
+
+            answer:row[indexes[5]]
+
+        },index);
+
+    });
+
+}
+
+async function uploadQuestions(){
+
+    const input = element("questionFile");
+
+    const file = input.files[0];
+
+    if(!file){
+
+        showMessage(
+            "Please select a CSV or JSON file.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    if(file.size > 4*1024*1024){
+
+        showMessage(
+            "File must be smaller than 4 MB.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    try{
+
+        const text = await file.text();
+
+        let imported;
+
+        if(file.name.toLowerCase().endsWith(".json")){
+
+            const data = JSON.parse(
+                text.replace(/^\uFEFF/,"")
+            );
+
+            const list = Array.isArray(data)
+                ? data
+                : data.questions;
+
+            if(!Array.isArray(list)){
+                throw new Error(
+                    "Invalid JSON question format."
+                );
+            }
+
+            imported = list.map(
+                (q,index)=>normalizeQuestion(q,index)
+            );
+
+        }else if(
+            file.name.toLowerCase().endsWith(".csv")
+        ){
+
+            imported = parseCSV(text);
+
+        }else{
+
+            throw new Error(
+                "Only CSV and JSON files are supported."
+            );
+
+        }
+
+        if(!imported.length){
+            throw new Error("No questions found.");
+        }
+
+        if(questions.length+imported.length > 500){
+            throw new Error(
+                "Maximum 500 questions allowed."
+            );
+        }
+
+        questions.push(...imported);
+
+        input.value = "";
+
+        renderQuestions();
+
+        showMessage(
+            imported.length+
+            " questions uploaded successfully."
+        );
+
+    }catch(error){
+
+        showMessage(error.message,"error");
+
+    }
+
+}
+
+function downloadFile(name,content,type){
+
+    const blob = new Blob(
+        [content],
+        {type}
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+
+    link.download = name;
+
+    document.body.appendChild(link);
+
+    link.click();
+
+    link.remove();
+
+    setTimeout(
+        ()=>URL.revokeObjectURL(url),
+        1000
+    );
+
+}
+
+function downloadTemplate(){
+
+    const csv = [
+        "question,optionA,optionB,optionC,optionD,answer",
+        "Which data structure follows FIFO?,Stack,Queue,Tree,Graph,B",
+        "Which language styles web pages?,HTML,Python,CSS,SQL,C",
+        "What does CPU stand for?,Central Processing Unit,Computer Processing Utility,Central Program User,Control Processing User,A"
+    ].join("\r\n");
+
+    downloadFile(
+        "EduGuard_Question_Template.csv",
+        csv,
+        "text/csv;charset=utf-8"
+    );
+
+}
+
+function exportQuestions(){
+
+    const data = {
+
+        title:element("examTitle").value,
+
+        duration:Number(
+            element("duration").value
+        ),
+
+        passingPercentage:Number(
+            element("passingPercentage").value
+        ),
+
+        questions
+
+    };
+
+    downloadFile(
+        "EduGuard_Questions.json",
+        JSON.stringify(data,null,2),
+        "application/json"
+    );
+
+}
+
+async function publishExam(){
+
+    if(publishing) return;
+
+    const title = element("examTitle")
+        .value.trim();
+
+    const duration = Number(
+        element("duration").value
+    );
+
+    const passingPercentage = Number(
+        element("passingPercentage").value
+    );
+
+    if(!title){
+
+        showMessage(
+            "Enter examination name.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    if(
+        !Number.isInteger(duration) ||
+        duration < 1 ||
+        duration > 300
+    ){
+
+        showMessage(
+            "Enter duration between 1 and 300 minutes.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    if(
+        element("passingPercentage").value === "" ||
+        !Number.isFinite(passingPercentage) ||
+        passingPercentage < 0 ||
+        passingPercentage > 100
+    ){
+
+        showMessage(
+            "Enter a valid passing percentage.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    if(!questions.length){
+
+        showMessage(
+            "Add at least one question.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    if(editingIndex >= 0){
+
+        showMessage(
+            "Save the question you are editing first.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    if(!confirm(
+        "Publish "+questions.length+
+        " questions for student examinations?"
+    )){
+        return;
+    }
+
+    publishing = true;
+
+    const button = element("publishButton");
+
+    button.disabled = true;
+
+    button.textContent = "Publishing...";
+
+    try{
+
+        const response = await fetch(
+
+            API+"/questions",
+
+            {
+
+                method:"POST",
+
+                headers:{
+                    "Content-Type":"application/json"
+                },
+
+                body:JSON.stringify({
+
+                    title,
+                    duration,
+                    passingPercentage,
+                    questions
+
+                }),
+
+                signal:AbortSignal.timeout(5000)
+
+            }
+
+        );
+
+        const result = await response.json();
+
+        if(!response.ok || !result.success){
+
+            throw new Error(
+                result.message || "Publishing failed."
+            );
+
+        }
+
+        showMessage(
+            "Examination published successfully! "+
+            questions.length+" questions saved."
+        );
+
+    }catch(error){
+
+        showMessage(
+            "Unable to publish: "+error.message,
+            "error"
+        );
+
+    }finally{
+
+        publishing = false;
+
+        button.disabled = false;
+
+        button.textContent =
+            "Publish Examination";
+
+    }
+
+}
+
+async function loadQuestions(){
+
+    try{
+
+        const response = await fetch(
+
+            API+"/questions",
+
+            {
+                cache:"no-store",
+                signal:AbortSignal.timeout(5000)
+            }
+
+        );
+
+        if(!response.ok){
+            throw new Error("Unable to load questions.");
+        }
+
+        const data = await response.json();
+
+        element("examTitle").value =
+            data.title || "Computer Science Examination";
+
+        element("duration").value =
+            data.duration ?? 10;
+
+        element("passingPercentage").value =
+            data.passingPercentage ?? 40;
+
+        questions = Array.isArray(data.questions)
+            ? data.questions.map(
+                (q,index)=>normalizeQuestion(q,index)
+            )
+            : [];
+
+        renderQuestions();
+
+    }catch(error){
+
+        showMessage(
+            "Backend connection failed. Run npm start.",
+            "error"
+        );
+
+    }
+
+}
+
+renderQuestions();
+
+loadQuestions();
+
+</script>
+
+</body>
+</html>
